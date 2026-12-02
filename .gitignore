@@ -19,6 +19,10 @@ dist-ssr
 # Rust / Tauri build output
 src-tauri/target
 src-tauri/target-*
+
+# Optional bundled ffmpeg binaries (see src-tauri/resources/ffmpeg/README.txt)
+src-tauri/resources/ffmpeg/ffmpeg.exe
+src-tauri/resources/ffmpeg/ffprobe.exe
 src-tauri/gen/schemas
 
 # Local design-workflow state written by Impeccable

@@ -6,6 +6,7 @@ import {
   FileText,
   Image as ImageIcon,
   LayoutGrid,
+  Music2,
 } from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSearchQuery } from "../context/SearchContext";
@@ -21,6 +22,7 @@ import {
 const groupIcons: Record<ToolGroupId, typeof FileText> = {
   documents: FileText,
   images: ImageIcon,
+  audio: Music2,
   dev: Code2,
 };
 

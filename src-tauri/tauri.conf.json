@@ -36,10 +36,11 @@
     "targets": ["nsis"],
     "resources": [
       "resources/pdfium.dll",
-      "resources/pdfium-LICENSE.txt"
+      "resources/pdfium-LICENSE.txt",
+      "resources/ffmpeg/*"
     ],
     "shortDescription": "叮当，一个 Windows 桌面工具合集。",
-    "longDescription": "叮当把常用的小工具收进一个安静的 Windows 工作台。当前包含电子印章、图片压缩与 PDF 转 HTML。",
+    "longDescription": "叮当把常用的小工具收进一个安静的 Windows 工作台。当前包含电子印章、PDF 工具箱、图片处理与音频转换等十一个工具。",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

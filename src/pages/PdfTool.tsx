@@ -329,6 +329,10 @@ export default function PdfTool() {
             ) : (
               <>
                 <h2>拖入 PDF 开始转换</h2>
+                <p>
+                  转成可离线打开的 HTML，文字可编辑、图片可替换，支持页面范围与
+                  144 / 192 / 300 DPI。
+                </p>
                 <Button
                   type="primary"
                   size="large"

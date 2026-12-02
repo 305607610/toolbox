@@ -1,10 +1,12 @@
+mod audio;
 mod font;
 mod pdf;
 mod pdftools;
 
 use base64::Engine;
 use pdfium_render::prelude::Pdfium;
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use tauri::Manager;
 
 static PDFIUM: OnceLock<Mutex<Option<Pdfium>>> = OnceLock::new();
@@ -108,14 +110,73 @@ async fn pdf_convert(
     }
 }
 
+#[derive(Default)]
+struct AudioState {
+    cancel: Arc<AtomicBool>,
+}
+
+#[tauri::command]
+async fn audio_inspect(
+    app: tauri::AppHandle,
+    paths: Vec<String>,
+) -> Result<Vec<audio::AudioInfo>, String> {
+    let paths = audio::dedupe_paths(paths);
+    tauri::async_runtime::spawn_blocking(move || audio::inspect(&app, &paths))
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn audio_cancel(state: tauri::State<'_, AudioState>) {
+    state.cancel.store(true, Ordering::Relaxed);
+}
+
+#[tauri::command]
+async fn audio_convert(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AudioState>,
+    paths: Vec<String>,
+    output_dir: String,
+    format: String,
+    bitrate: Option<u32>,
+) -> Result<Vec<audio::AudioResult>, String> {
+    use tauri::Emitter;
+
+    let cancel = state.cancel.clone();
+    cancel.store(false, Ordering::Relaxed);
+    let paths = audio::dedupe_paths(paths);
+    let handle = app.clone();
+
+    tauri::async_runtime::spawn_blocking(move || {
+        let emit = |progress: audio::AudioProgress| {
+            let _ = handle.emit("audio-progress", progress);
+        };
+        audio::run_batch(
+            &handle,
+            &paths,
+            &output_dir,
+            &format,
+            bitrate,
+            &cancel,
+            &emit,
+        )
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(AudioState::default())
         .invoke_handler(tauri::generate_handler![
             save_export,
             save_export_html,
             pdf_convert,
+            audio_inspect,
+            audio_convert,
+            audio_cancel,
             pdftools::pdf_info,
             pdftools::pdf_merge,
             pdftools::pdf_extract,

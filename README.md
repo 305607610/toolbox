@@ -1,10 +1,10 @@
 # 叮当
 
-叮当是一个 Windows 桌面工具合集。当前版本已实现十个工具：电子印章、PDF 转 HTML、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、JSON 格式化、Base64 / URL 编解码。
+叮当是一个 Windows 桌面工具合集。当前版本已实现十三个工具：电子印章、PDF 转 HTML、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码。
 
 ## 技术栈
 
-Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。
+Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。
 
 界面控件使用 Ant Design 的成熟实现。界面功能图标使用 Lucide；品牌、应用与安装图标使用 `public/app.png`。
 
@@ -34,6 +34,14 @@ npm run dev
 npm run build
 npm run tauri build
 ```
+
+音频转码使用本机 ffmpeg：默认从 `PATH` 查找。若希望安装包自带，运行
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
+```
+
+把 ffmpeg.exe / ffprobe.exe 复制到 `src-tauri/resources/ffmpeg/` 后再打包。
 
 ## 电子印章
 
@@ -91,6 +99,28 @@ npm run tauri build
 - 导出 PNG（按所选尺寸）或 SVG。
 - 从图片、拖放或剪贴板识别二维码，支持网址、WiFi 与纯文本结果，可复制内容。
 
+## 音频转换
+
+- 解密网易云 `.ncm`、QQ 音乐 QMCv1（`.qmc0/.qmc2/.qmc3/.qmcflac/.qmcogg/.tkm`）与 QMCv2（`.mflac/.mgg`，支持文件尾部 ekey 与 QTag）、酷狗 `.kgm/.kgma/.vpr`、酷我 `.kwm`，还原成原始 MP3 / FLAC / OGG。
+- 解密后可保留原格式，或转成 MP3、FLAC、WAV、M4A、OGG、Opus；MP3 / M4A / Opus 可选码率。
+- 批量选择、逐条进度、取消转换、输出文件夹选择；同名文件自动加序号。
+- 网易云文件会按「歌手 - 歌名」命名，并把标题、歌手、专辑写进输出文件的标签。
+- 全部在本机完成，不联网、不上传。请只转换你合法拥有的文件。
+- 新版 QQ 音乐 `musicex` / `STag` 需要客户端密钥库，工具会明确提示暂不支持，不会产出错误文件。
+
+## 密钥生成
+
+- 随机密钥：按位生成（默认 256 位），支持 Hex、Base64、Base64URL、Base62 四种编码，可加前缀，并按 `.env`、JSON、YAML 格式复制。
+- 批量标识符：UUID v4、UUID v7、ULID、NanoID、MongoDB ObjectId，一次生成 1–100 条，逐条或全部复制。
+- NanoID 可调长度与字母表；全部使用系统级加密随机数在本地生成。
+
+## 随机密码
+
+- 默认生成 12 位密码，长度可在 4–64 位之间调整，并提供 8 / 12 / 16 / 24 位快捷选项。
+- 大写字母、小写字母、数字、特殊符号四类字符集可自由组合，每种启用的字符集至少出现一次。
+- 可排除 `0 O 1 l I |` 等易混淆字符；实时显示强度与熵值。
+- 使用系统级加密随机数在本地生成，不上传、不保存；一键复制到剪贴板。
+
 ## JSON 格式化
 
 - 格式化（2 空格 / 4 空格 / Tab）、压缩、校验、键名递归排序。
@@ -114,8 +144,8 @@ npm run tauri build
 ## 已实现
 
 - 无边框窗口与自绘顶栏：拖动、最小化、最大化、关闭
-- 工具分组侧栏：全部工具、文书、图像、开发，带数量
-- 常驻搜索：Ctrl K 聚焦，跨十个工具匹配名称、说明与标签，回车打开第一个结果
+- 工具分组侧栏：全部工具、文书、图像、音频、开发，带数量
+- 常驻搜索：Ctrl K 聚焦，跨十三个工具匹配名称、说明与标签，回车打开第一个结果
 - 浅色默认，深色切换，选择在本地保存
 - 两列工具卡片，含悬停、键盘焦点与「打开」动作
 - 电子印章工具：四种模式、实时预览、PNG/SVG 导出与原生保存对话框
@@ -131,6 +161,10 @@ npm run tauri build
 - `src/pages/CompressTool.tsx`：图片压缩工作区
 - `src/pages/IdPhotoTool.tsx`：证件照工作区、预览、换底色、排版与导出
 - `src/pages/PdfTool.tsx`：PDF 转 HTML 工作区、预览、设置与导出
+- `src/pages/AudioTool.tsx`：音频转换工作区、批量列表、进度与输出设置
+- `src/pages/KeyTool.tsx`：随机密钥与批量标识符生成
+- `src/pages/PasswordTool.tsx`：随机密码生成、字符集与长度设置
+- `src-tauri/src/audio/`：NCM / QMC / KGM / KWM 解密、格式嗅探与 ffmpeg 调用
 - `src/seal/`：印章几何、SVG/Canvas 渲染、字体、导出、签名与保存
 - `src/compress/`：图片压缩与批量导出
 - `src/idphoto/`：证件照规格、背景抠图、6 寸排版与 DPI 元数据
@@ -140,7 +174,7 @@ npm run tauri build
 - `src/components/`：自绘顶栏、侧栏、工具卡片
 - `src/tools.ts`：工具与分组的产品内容
 - `src/styles/global.css`：布局、主题变量与视觉细节
-- `src/styles/seal.css` / `compress.css` / `pdf.css` / `idphoto.css`：四个工具的工作区布局
+- `src/styles/seal.css` / `compress.css` / `pdf.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css`：各工具的工作区布局
 - `src/styles/fonts.css`：内置字体声明
 - `src-tauri/`：Tauri 外壳、窗口配置、dialog 插件与图标
 - `public/app.png`：应用图标；`src-tauri/icons` 由它生成并携带来源信息

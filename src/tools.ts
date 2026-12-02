@@ -7,6 +7,9 @@ import {
   FileStack,
   IdCard,
   ImageDown,
+  KeyRound,
+  KeySquare,
+  Music2,
   QrCode,
   SlidersHorizontal,
   Stamp,
@@ -22,8 +25,11 @@ export type ToolId =
   | "qrcode"
   | "json"
   | "base64"
-  | "pdftools";
-export type ToolGroupId = "documents" | "images" | "dev";
+  | "pdftools"
+  | "audio"
+  | "password"
+  | "keygen";
+export type ToolGroupId = "documents" | "images" | "audio" | "dev";
 
 export interface ToolGroup {
   id: ToolGroupId;
@@ -43,6 +49,7 @@ export interface Tool {
 export const toolGroups: ToolGroup[] = [
   { id: "documents", label: "文书" },
   { id: "images", label: "图像" },
+  { id: "audio", label: "音频" },
   { id: "dev", label: "开发" },
 ];
 
@@ -125,6 +132,36 @@ export const tools: Tool[] = [
       "生成文本、网址与 WiFi 二维码，也能从图片或剪贴板识别二维码",
     tags: ["生成", "识别", "WiFi", "PNG / SVG"],
     icon: QrCode,
+    planned: [],
+  },
+  {
+    id: "audio",
+    name: "音频转换",
+    groupId: "audio",
+    description:
+      "解密网易云、QQ 音乐、酷狗、酷我的加密音频，再转成 MP3、FLAC 等通用格式",
+    tags: ["NCM", "QMC", "MFLAC", "KGM", "KWM", "批量"],
+    icon: Music2,
+    planned: [],
+  },
+  {
+    id: "keygen",
+    name: "密钥生成",
+    groupId: "dev",
+    description:
+      "生成随机密钥与批量标识符，支持 Hex、Base64 编码和 UUID、ULID、NanoID",
+    tags: ["密钥", "JWT", "UUID", "ULID", "NanoID"],
+    icon: KeySquare,
+    planned: [],
+  },
+  {
+    id: "password",
+    name: "随机密码",
+    groupId: "dev",
+    description:
+      "生成安全随机的密码，可自定义长度与字符集，默认 12 位，一键复制",
+    tags: ["密码", "随机", "安全", "强度"],
+    icon: KeyRound,
     planned: [],
   },
   {

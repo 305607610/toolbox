@@ -1,0 +1,281 @@
+/* Random key and identifier generator. */
+
+.tool-page.keygen-page {
+  max-width: 1080px;
+}
+
+.keygen-modes {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.keygen-mode-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keygen-hero {
+  padding: 20px 24px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.keygen-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keygen-label {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.keygen-chip {
+  padding: 2px 9px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.keygen-output {
+  min-height: 92px;
+  padding: 18px 2px 14px;
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+  font-size: clamp(18px, 2.4vw, 27px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+  user-select: all;
+}
+
+.keygen-prefix {
+  color: var(--text-2);
+}
+
+.keygen-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.keygen-meta {
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.keygen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.keygen-format.ant-select {
+  width: 92px;
+}
+
+.keygen-format .ant-select-selector {
+  font-size: 12px;
+}
+
+.keygen-settings {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.keygen-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 58px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.keygen-row:first-child {
+  border-top: 0;
+}
+
+.keygen-row-label {
+  flex: none;
+  width: 84px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.keygen-row-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.keygen-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keygen-presets .ant-btn {
+  min-width: 44px;
+  padding-inline: 9px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.keygen-row .ant-input-number {
+  width: 112px;
+}
+
+.keygen-prefix-input.ant-input {
+  width: 240px;
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+  font-size: 12px;
+}
+
+.keygen-id-type.ant-select {
+  width: 180px;
+}
+
+.keygen-hint {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+.keygen-results {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.keygen-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.keygen-results-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.keygen-results-count {
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.keygen-id-list {
+  max-height: 420px;
+  padding: 6px 0;
+  overflow: auto;
+}
+
+.keygen-id-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px 7px 16px;
+}
+
+.keygen-id-row:hover {
+  background: var(--hover);
+}
+
+.keygen-id-index {
+  flex: none;
+  width: 24px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.keygen-id-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  word-break: break-all;
+  user-select: all;
+}
+
+.keygen-id-copy.ant-btn {
+  flex: none;
+  color: var(--text-2);
+}
+
+.keygen-id-copy.ant-btn:hover {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .keygen-hero {
+    padding: 18px 18px 14px;
+  }
+
+  .keygen-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .keygen-row-label {
+    width: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .keygen-output {
+    min-height: 72px;
+    font-size: 17px;
+  }
+
+  .keygen-hero-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .keygen-prefix-input.ant-input {
+    width: 100%;
+  }
+}

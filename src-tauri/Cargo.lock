@@ -4241,9 +4241,11 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 name = "toolbox"
 version = "0.1.0"
 dependencies = [
+ "aes",
  "base64 0.22.1",
  "image",
  "lopdf",
+ "md-5",
  "pdfium-render",
  "serde",
  "serde_json",
