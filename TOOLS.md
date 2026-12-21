@@ -1,8 +1,8 @@
-﻿# 工具功能模块
+# 工具功能模块
 
-本文档定义本轮新增的八个工具。每个工具先列功能模块与交互，再列输入输出和实现边界；实现完成后在对应模块前标记 `[x]`。
+本文档定义本轮新增的十一个工具。每个工具先列功能模块与交互，再列输入输出和实现边界；实现完成后在对应模块前标记 `[x]`。
 
-**状态：八个工具已全部实现并接入工作台。**
+**状态：十一个工具已全部实现并接入工作台。**
 
 ## 分组调整
 
@@ -11,7 +11,8 @@
 | 文书 | 电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱 |
 | 图像 | 图片压缩、证件照、图片格式转换、图片处理、二维码 |
 | 音频 | 音频转换 |
-| 开发 | JSON 格式化、Base64 / URL 编解码 |
+| 开发 | JSON 格式化、Base64 / URL 编解码、颜色转换 |
+| 系统 | 禁用 Windows 更新、端口 / 进程查看 |
 
 ---
 
@@ -231,3 +232,111 @@
 - `src-tauri/src/html2ppt/mod.rs`：`analyze_session` 在同一浏览器会话内完成探测、结构提取与截图；预览生成 JPEG 缩略图并写入会话 `meta.json`；导出先截取含原图的页面（裁图片用），再隐藏前景截背景，最后按 DOM 顺序合并图片与文字，调用 PPTX 打包器。导出前核对源文件长度 / 修改时间与预览尺寸，避免导出的页面与预览不一致。旧会话自动清理。
 - `src-tauri/src/html2ppt/pptx.rs`：OOXML 打包（`zip`），`slideN.xml` 中背景与图片为 `<p:pic>`，文字为 `<p:sp txBox="1">`（`a:bodyPr wrap="none"`、四边内边距 0、`noAutofit`，使用 `a:rPr` 写字体 / 字号 / 颜色 / 字距 / 上下标）。主题与母版资源在 `assets/theme1.xml`、`assets/slideMaster1.xml`。
 - `src/pages/HtmlToPptTool.tsx` 与 `src/styles/html2ppt.css`：简洁工作台（预览 + 导出 + 清晰度 + 文件），加载 / 错误状态。
+
+---
+
+## 9. 禁用 Windows 更新
+
+把 Windows 更新暂停到指定日期，并在工具里显示 / 恢复。
+
+### 功能模块
+
+- [x] 状态读取：打开工具时读取 `HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings`，标题旁显示「已禁用 · 至 YYYY-MM-DD」或「未禁用」；已禁用时日期选择器默认显示当前截止日期。
+- [x] 暂停日期：提供「1 个月 / 半年 / 1 年 / 5 年 / 10 年 / 20 年」快捷选项（按今天起算），也可用日期选择器自定义（默认 20 年后，可选范围是明天到 9999 天，后端上限 10000 天）；以 `YYYY-MM-DD` 传给后端并校验为未来有效日期，写入时转成 `YYYY-MM-DDT23:59:59Z`。
+- [x] 禁用：确认后写入 7 个值：`FlightSettingsMaxPauseDays=10000`（DWORD），`PauseUpdatesStartTime`、`PauseFeatureUpdatesStartTime`、`PauseQualityUpdatesStartTime` 为当前 UTC 时间，`PauseUpdatesExpiryTime`、`PauseFeatureUpdatesEndTime`、`PauseQualityUpdatesEndTime` 为所选截止时间，格式 `yyyy-MM-ddTHH:mm:ssZ`。
+- [x] 恢复：当上述注册表值存在时显示「恢复 Windows 更新」，确认后删除这 7 个值，回到 Windows 默认设置。
+- [x] 管理员权限：通过 PowerShell `Start-Process -Verb RunAs` 触发 UAC 提权，内层脚本用 `-EncodedCommand` 执行并把结果写入临时文件（结果路径直接嵌在脚本里）；等待期间显示「正在等待管理员授权…」。取消 UAC 不改任何设置并提示「已取消管理员授权」。
+- [x] 失败提示：PowerShell 执行失败或注册表写入被拒绝时，错误在页面内与 toast 中显示；状态读取失败可点击「重试」。
+- [x] 确认弹窗：禁用弹窗显示所选日期与需要管理员权限；恢复弹窗只说明会删除暂停设置。
+- [x] 简洁界面：居中卡片只保留标题 / 状态徽标、一行「暂停至」日期选择器与两个按钮，没有说明段落与路径提示。
+
+### 输入输出
+
+- 输入：暂停截止日期（`YYYY-MM-DD`）与点击「禁用 Windows 更新」/「恢复 Windows 更新」。
+- 输出：注册表值写入 / 删除；界面刷新当前状态。
+- 边界：仅 Windows；写入与删除需要管理员权限；禁用会同时修改功能更新与质量更新的暂停时间；不做终止更新服务或防火墙拦截等额外操作。
+
+### 实现要点
+
+- `src-tauri/src/winupdate.rs`：`winreg` 读取状态；`end_timestamp_for` 校验 `YYYY-MM-DD` 并转成 `T23:59:59Z`；`DISABLE_SCRIPT` / `RESTORE_SCRIPT` 为工作脚本（路径、结果路径、日期用单引号转义），`LAUNCHER_SCRIPT` 负责 UAC 提权并写回结果；结果文件带 BOM 时统一去掉。`windows_update_status`、`windows_update_disable(end_date)`、`windows_update_restore` 三个 Tauri 命令在 `lib.rs` 注册。
+- 单元测试在 HKCU 测试键上跑通禁用 → 校验 7 个值与所选截止日期 → 恢复 → 校验已删除；另有日期校验、状态读取与编码测试。
+- `src/pages/WindowsUpdateTool.tsx`（AntD DatePicker + dayjs）与 `src/styles/winupdate.css`：页面、确认弹窗与状态刷新。
+
+---
+
+## 10. 颜色转换
+
+在 HEX、RGB、HSL、HSV、CMYK 之间转换颜色。
+
+### 功能模块
+
+- [x] 输入：单个输入框接受 `#RGB` / `#RRGGBB`（6 位可不带 `#`）、`rgb()/rgba()`、`hsl()/hsla()`、`hsv()/hsb()`、`cmyk()` 和裸 `r, g, b` 列表；只支持不透明颜色（alpha 小于 1 会判定为无效）。
+- [x] 取色：左侧色块实时显示当前颜色，点击打开系统取色器；取色后把输入同步为 `#RRGGBB`。
+- [x] 输出：HEX、RGB、HSL、HSV、CMYK 五行，每行一个复制按钮，HEX 也有独立的复制按钮；颜色值用界面字体与等宽数字显示。
+- [x] 校验：无法解析时输入框标红并显示一行错误提示，保留上一个有效颜色的输出；清空时提示「请输入颜色值」。
+- [x] 界面：居中卡片只放色块、颜色输入、复制按钮与四行输出，没有说明文字。
+
+### 输入输出
+
+- 输入：一种颜色文本或系统取色器选择的颜色。
+- 输出：五种颜色格式字符串。
+
+### 实现要点
+
+- `src/color/color.ts`：纯函数实现 hex / RGB / HSL / HSV / CMYK 互转与解析；颜色值以整数百分比显示。
+- `src/pages/ColorTool.tsx` 与 `src/styles/color.css`：页面、取色器、复制与校验。
+
+---
+
+## 11. 端口 / 进程查看
+
+查看本机监听的端口与对应进程，并可结束占用端口的进程。
+
+### 功能模块
+
+- [x] 列表：显示协议（TCP / UDP）、本地地址、端口、PID、进程名；按端口升序排列并去重。
+- [x] 搜索：按端口、PID、进程名或地址即时过滤；按「全部 / TCP / UDP」筛选；右上角显示当前数量。
+- [x] 刷新：手动刷新；刷新中显示加载状态；读取失败显示错误条与「重试」。
+- [x] 结束进程：每行提供「结束进程」，先弹出确认框（显示进程名与 PID）；成功后自动刷新列表，失败在 toast 中显示原因。PID 0–4 的系统进程不提供操作。
+- [x] 界面：工具栏（搜索、协议筛选、刷新、数量）+ 表格；无说明段落。
+
+### 输入输出
+
+- 输入：搜索词、协议筛选、结束进程的确认。
+- 输出：实时端口列表；结束指定 PID 及其刷新结果。
+- 边界：仅列出本机正在监听的 TCP 端口与绑定的 UDP 端点；受保护进程可能无法结束；不需要管理员权限。
+
+### 实现要点
+
+- `src-tauri/src/ports.rs`：Windows PowerShell 调用 `Get-NetTCPConnection -State Listen` 与 `Get-NetUDPEndpoint`，用 `Get-Process` 补全进程名，输出 UTF-8 JSON；`ports_list` 与 `ports_kill`（`Stop-Process -Force`）注册到 `lib.rs`。
+- `src/pages/PortsTool.tsx` 与 `src/styles/ports.css`：Ant Design Table / Input / Segmented / Popconfirm；滚动区高度随窗口调整。
+
+---
+
+## 12. 软件更新
+
+在应用外壳内检查并安装新版本，不需要再手动寻找安装包。
+
+### 功能模块
+
+- [x] 版本显示：侧栏底部从 `getVersion()` 读取并显示当前版本；浏览器预览使用构建时的 `package.json` 版本作为回退，且不显示更新入口。
+- [x] 检查更新：点击侧栏「检查更新」打开弹窗并检查；依次显示「正在检查更新」「已是最新版本」或「发现新版本 vX.Y.Z」与更新说明。
+- [x] 静默检查：应用启动约 3 秒后在后台检查一次；发现新版本时侧栏入口变为「有更新」，失败不中断、不弹错；用户确认后才安装。
+- [x] 下载安装：弹窗内「下载并安装」调用 updater，显示百分比与已下载 / 总大小；下载和安装期间禁止关闭弹窗；完成后退出应用、交给 NSIS 被动安装并自动重启；重启失败有错误提示。
+- [x] 错误处理：手动检查失败、更新失败、签名校验失败分别在弹窗内提示，可「重试」或「关闭」；更新资源在不安装或重试时释放。
+- [x] 简洁界面：侧栏只增加一行文字入口与版本；弹窗只保留标题、当前版本、结果 / 说明 / 进度和必要按钮。
+
+### 输入输出
+
+- 输入：点击「检查更新」→「下载并安装」；或应用启动后的静默检查。
+- 输出：安装新版本并重启；或界面状态与错误提示。
+- 边界：仅 Windows NSIS 安装版；不更新手动复制到别处的 `toolbox.exe`；0.1.0 等没有 updater 的旧版本需手动安装首个带更新功能的版本；启动检查需要能访问 GitHub；不会在用户处理任务时自动重启。
+
+### 实现要点
+
+- 更新源与信任：`tauri.conf.json` 的 `plugins.updater` 固定为 `https://github.com/305607610/toolbox/releases/latest/download/latest.json`、内嵌 minisign 公钥，启用 `requireSignedVersion`；`bundle.createUpdaterArtifacts` 产出 `.sig`。清单同时提供 `windows-x86_64-nsis` 与 `windows-x86_64`，下载地址使用 ASCII 文件名的 GitHub Release 附件。
+- 插件与权限：Rust 注册 `tauri_plugin_updater::Builder` 与 `tauri_plugin_process::init()`；`capabilities/default.json` 放行 `updater:default` 与 `process:default`；JS 使用 `@tauri-apps/plugin-updater` 与 `@tauri-apps/plugin-process`。
+- 状态机在 `src/components/UpdateControl.tsx`：检查 / 结果 / 下载 / 安装 / 错误；`runCheck` 用请求序号忽略关闭后的过期结果，关闭、重试、更新完成后调用 `Update.close()`；`downloadAndInstall` 的 `Started` / `Progress` / `Finished` 事件驱动进度。
+- `src-tauri/nsis/installer.nsi` 沿用 Tauri 模板，已支持 updater 传入的 `/P`（被动）、`/UPDATE`、`/R`（重启）与 `/ARGS`；更新沿用注册表记录的安装目录。
+- 发布：`scripts/release.ps1` 检查三处版本一致、读取签名密钥、执行 `npm run tauri build`，再调用 `scripts/collect-update.mjs` 生成 `release/<版本>/` 下的签名安装包、`.sig`、`release-notes.txt` 与 `latest.json`。`.github/workflows/release.yml` 在推送与版本相同的 tag 时构建，先建草稿 Release、上传全部文件，再发布；需要两个签名 secret。
+- 签名密钥：`.keys/dingdang-updater.key` 与密码文件仅本地保留且被 git 忽略；公钥写死在 `tauri.conf.json`。密钥丢失或更换会导致旧客户端无法自动更新，必须离线备份。

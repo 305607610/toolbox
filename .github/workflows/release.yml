@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Verify tag matches app version
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath "src-tauri/tauri.conf.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
+          $packageVersion = (Get-Content -LiteralPath "package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
+          if ("$env:GITHUB_REF_NAME" -ne $version -or $packageVersion -ne $version) {
+            throw "Tag $env:GITHUB_REF_NAME, tauri.conf.json $version and package.json $packageVersion must match."
+          }
+
+      - name: Build and publish update artifacts
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $version = (Get-Content -LiteralPath "src-tauri/tauri.conf.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
+          & .\scripts\release.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Release build failed." }
+
+          $dir = Join-Path "release" $version
+          $installer = Get-ChildItem -LiteralPath $dir -Filter "*_x64-setup.exe" | Select-Object -First 1
+          if (-not $installer) { throw "Installer was not generated." }
+          $signature = "$($installer.FullName).sig"
+          $manifest = Join-Path $dir "latest.json"
+          $notes = Join-Path $dir "release-notes.txt"
+
+          $existingDraft = & gh release view $version --json isDraft --jq ".isDraft" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            if ($existingDraft.Trim() -ne "true") {
+              throw "Release $version is already published; refusing to overwrite it."
+            }
+          } else {
+            & gh release create $version --draft --title $version --notes-file $notes
+            if ($LASTEXITCODE -ne 0) { throw "Could not create draft release." }
+          }
+
+          & gh release upload $version $installer.FullName $signature $manifest --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Could not upload release assets." }
+
+          & gh release edit $version --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw "Could not publish release." }
+
+          Write-Host "Published dingdang $version with signed updater artifacts."

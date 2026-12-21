@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Menu } from "antd";
 import type { MenuProps } from "antd";
+import { getVersion } from "@tauri-apps/api/app";
 import {
   Code2,
   FileText,
   Image as ImageIcon,
   LayoutGrid,
   Music2,
+  Settings,
 } from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSearchQuery } from "../context/SearchContext";
@@ -18,12 +20,15 @@ import {
   toolsInGroup,
   type ToolGroupId,
 } from "../tools";
+import { isTauri } from "../seal/save";
+import UpdateControl from "./UpdateControl";
 
 const groupIcons: Record<ToolGroupId, typeof FileText> = {
   documents: FileText,
   images: ImageIcon,
   audio: Music2,
   dev: Code2,
+  system: Settings,
 };
 
 export default function Sidebar() {
@@ -31,7 +36,21 @@ export default function Sidebar() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { query, clearQuery } = useSearchQuery();
+  const [version, setVersion] = useState(__APP_VERSION__);
   const onHome = location.pathname === "/";
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    let cancelled = false;
+    getVersion()
+      .then((value) => {
+        if (!cancelled) setVersion(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const activeKey = useMemo(() => {
     const toolId = location.pathname.startsWith("/tool/")
@@ -97,7 +116,10 @@ export default function Sidebar() {
         ) : (
           <span />
         )}
-        <span className="version">v0.1.0</span>
+        <span className="sidebar-foot-meta">
+          <span className="version">v{version}</span>
+          <UpdateControl currentVersion={version} />
+        </span>
       </div>
     </aside>
   );

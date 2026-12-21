@@ -232,6 +232,8 @@ The identity is deliberately split. `叮当` is the name people read in the titl
 
 Surface briefs: `.impeccable/surfaces/home.md` for the workbench and `.impeccable/surfaces/seal.md` for 电子印章.
 
+**The No-Explainer Rule.** The interface is a tool, not a manual. A tool page carries only what someone needs to act or read status: a short title, the controls, the current state, and the primary action. Do not put explanatory paragraphs, feature lists, capability blurbs ("可编辑", "支持……"), subtitles that restate the title, or implementation details (registry paths, algorithms, internal mechanics) on the page. Put those in README.md / TOOLS.md / PRODUCT.md. Use a HelpTip only for a control that is genuinely ambiguous, in one short sentence. If a sentence can be removed without making the control harder to use, remove it. Errors and progress text appear only while they apply.
+
 ## Colors
 
 A warm-neutral paper palette under a single blue UI signal, mirrored into a cool near-black night mode. The accent is an identifier, not a fill; the seal tool's red is content ink on its own paper.
@@ -494,6 +496,7 @@ Text selection is Launcher Blue with white in light mode (5.2:1); in dark mode i
 - **Do** use the 44px Selected Blue Wash icon block for every tool, with a Lucide glyph at 1.6–1.8 and tabular counts.
 - **Do** keep the whole card as one link, with the 2px accent focus outline and the 2px hover lift.
 - **Do** write `叮当` in UI copy and keep `Toolbox` / `toolbox.exe` / `%LOCALAPPDATA%\Toolbox` in paths and binaries.
+- **Do** keep each tool page to its title, controls, state and actions; let the control speak for itself.
 - **Do** separate surfaces with 1px hairlines and tone first; use offset-plus-blur shadows only when state demands them.
 - **Do** measure new text pairs against the shipped floors: 5.5:1 light and 6.8:1 dark on canvas/card, with 4.5:1 as the absolute AA floor.
 - **Do** use Lucide for functional icons and `public/app.png` for brand, window, and installer identity.
@@ -509,6 +512,7 @@ Text selection is Launcher Blue with white in light mode (5.2:1); in dark mode i
 - **Do** keep the ID-photo preview on the #E7E7E3 light table, draw composition guides only on the preview canvas, and write the effective DPI (300 or the original-pixel DPI) into both JPEG and PNG exports.
 
 ### Don't:
+- **Don't** put explanatory paragraphs, capability blurbs, implementation notes, path hints, or restatements of the title on a tool page — those belong in the docs.
 - **Don't** introduce a second accent, gradients, decorative color fields, glass, glow, or `4px 4px 0` hard block shadows.
 - **Don't** add a kicker, eyebrow, subtitle, stat row, or toolbar above the launcher title.
 - **Don't** add a display face or a second sans; the OS UI stack is the identity. No gradient text.

@@ -3,6 +3,8 @@ mod font;
 mod html2ppt;
 mod pdf;
 mod pdftools;
+mod ports;
+mod winupdate;
 
 use base64::Engine;
 use pdfium_render::prelude::Pdfium;
@@ -170,6 +172,8 @@ async fn audio_convert(
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AudioState::default())
         .invoke_handler(tauri::generate_handler![
             save_export,
@@ -189,7 +193,12 @@ pub fn run() {
             pdftools::pdf_decrypt,
             html2ppt::html2ppt_preview,
             html2ppt::html2ppt_export,
-            html2ppt::html2ppt_import_html
+            html2ppt::html2ppt_import_html,
+            winupdate::windows_update_status,
+            winupdate::windows_update_disable,
+            winupdate::windows_update_restore,
+            ports::ports_list,
+            ports::ports_kill
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

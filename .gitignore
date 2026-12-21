@@ -19,6 +19,7 @@ dist-ssr
 # Rust / Tauri build output
 src-tauri/target
 src-tauri/target-*
+release/
 
 # Optional bundled ffmpeg binaries (see src-tauri/resources/ffmpeg/README.txt)
 src-tauri/resources/ffmpeg/ffmpeg.exe
@@ -32,6 +33,10 @@ src-tauri/gen/schemas
 .env
 .env.*
 !.env.example
+
+# Local signing keys and tool caches (never commit)
+.keys/
+.npm-cache/
 
 # Editor directories and files
 .vscode/*

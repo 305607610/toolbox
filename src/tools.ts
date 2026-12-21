@@ -10,8 +10,11 @@ import {
   KeyRound,
   KeySquare,
   Music2,
+  Network,
+  Palette,
   Presentation,
   QrCode,
+  ShieldOff,
   SlidersHorizontal,
   Stamp,
 } from "lucide-react";
@@ -30,8 +33,11 @@ export type ToolId =
   | "pdftools"
   | "audio"
   | "password"
-  | "keygen";
-export type ToolGroupId = "documents" | "images" | "audio" | "dev";
+  | "keygen"
+  | "winupdate"
+  | "color"
+  | "ports";
+export type ToolGroupId = "documents" | "images" | "audio" | "dev" | "system";
 
 export interface ToolGroup {
   id: ToolGroupId;
@@ -53,6 +59,7 @@ export const toolGroups: ToolGroup[] = [
   { id: "images", label: "图像" },
   { id: "audio", label: "音频" },
   { id: "dev", label: "开发" },
+  { id: "system", label: "系统" },
 ];
 
 export const tools: Tool[] = [
@@ -194,6 +201,33 @@ export const tools: Tool[] = [
       "文本与文件的 Base64 编解码，以及 URL 编码解码和查询参数解析",
     tags: ["Base64", "URL", "文件", "Data URL"],
     icon: Binary,
+    planned: [],
+  },
+  {
+    id: "color",
+    name: "颜色转换",
+    groupId: "dev",
+    description: "HEX、RGB、HSL、HSV、CMYK 互相转换，可选色并一键复制",
+    tags: ["HEX", "RGB", "HSL", "取色"],
+    icon: Palette,
+    planned: [],
+  },
+  {
+    id: "winupdate",
+    name: "禁用 Windows 更新",
+    groupId: "system",
+    description: "把 Windows 更新暂停到指定日期，可随时恢复",
+    tags: ["Windows", "更新", "暂停"],
+    icon: ShieldOff,
+    planned: [],
+  },
+  {
+    id: "ports",
+    name: "端口 / 进程查看",
+    groupId: "system",
+    description: "查看本机监听的端口、PID 与进程，可结束占用端口的进程",
+    tags: ["端口", "进程", "PID", "网络"],
+    icon: Network,
     planned: [],
   },
 ];

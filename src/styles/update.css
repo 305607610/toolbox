@@ -1,0 +1,105 @@
+.update-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.update-link:hover {
+  color: var(--accent-strong);
+}
+
+.update-link.has-update {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.update-dialog-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.update-current-version {
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.update-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 58px;
+  padding: 4px 0 2px;
+}
+
+.update-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.update-line--success svg {
+  color: var(--accent-strong);
+}
+
+.update-line--error {
+  color: #b42318;
+}
+
+:root[data-theme="dark"] .update-line--error {
+  color: #f87171;
+}
+
+.update-release-version {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.update-notes {
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.update-percent {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.update-panel .ant-progress {
+  margin: 0;
+}
+
+.update-meta {
+  color: var(--text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

@@ -290,6 +290,13 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+.sidebar-foot-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
 .app-main {
   flex: 1;
   min-width: 0;

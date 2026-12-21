@@ -1,10 +1,10 @@
 # 叮当
 
-叮当是一个 Windows 桌面工具合集。当前版本已实现十四个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码。
+叮当是一个 Windows 桌面工具合集。当前版本已实现十七个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、禁用 Windows 更新、端口 / 进程查看。
 
 ## 技术栈
 
-Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。HTML 转 PPT 通过 DevTools 协议驱动本机已安装的 Microsoft Edge 或 Google Chrome 无头内核完成排版与截图，同时读取实时 DOM 的文字与图片结构，再由项目内置的 OOXML 打包器写成原生文本框与图片对象，不引入第二套浏览器内核，也不上传文件。
+Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。HTML 转 PPT 通过 DevTools 协议驱动本机已安装的 Microsoft Edge 或 Google Chrome 无头内核完成排版与截图，同时读取实时 DOM 的文字与图片结构，再由项目内置的 OOXML 打包器写成原生文本框与图片对象，不引入第二套浏览器内核，也不上传文件。禁用 Windows 更新使用 `winreg` 读取注册表，并以 PowerShell 的 `Start-Process -Verb RunAs` 请求管理员权限写入暂停设置。
 
 界面控件使用 Ant Design 的成熟实现。界面功能图标使用 Lucide；品牌、应用与安装图标使用 `public/app.png`。
 
@@ -42,6 +42,39 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 ```
 
 把 ffmpeg.exe / ffprobe.exe 复制到 `src-tauri/resources/ffmpeg/` 后再打包。
+
+## 软件更新
+
+- 侧栏底部显示当前版本与「检查更新」。点击后检查更新源；有新版本时弹窗显示版本与更新说明，可「下载并安装」。应用会退出、以被动模式运行 NSIS 安装器并自动重启到新版本。
+- 启动约 3 秒后在后台静默检查更新；发现新版本时侧栏入口显示「有更新」。静默检查失败不打断使用，手动检查失败可重试。
+- 更新源固定为 `https://github.com/305607610/toolbox/releases/latest/download/latest.json`。清单包含版本、更新说明、Windows 安装包地址与 minisign 签名；客户端启用 `requireSignedVersion`，同时校验签名中的版本，防止降级或替换旧安装包。传输只接受 HTTPS。
+- 更新需要用户确认后才会下载安装；下载与安装期间弹窗不可关闭。签名、下载或安装失败都会在弹窗内提示并可重试。
+- 仅支持通过 NSIS 安装的应用。0.1.0 等没有 updater 的旧版本需要手动安装一次 0.4.1；手动复制到其他目录的 `toolbox.exe` 不由此机制维护。更新沿用安装器在注册表里记录的安装目录（当前为 `D:\Toolbox`）。
+- 实现使用 Tauri 官方 `tauri-plugin-updater` 与 `tauri-plugin-process`。自定义 NSIS 模板已支持 updater 使用的 `/P`、`/UPDATE`、`/R`、`/ARGS` 参数。
+
+## 发布版本
+
+1. 同步修改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的 `version`（目前为 `0.4.1`），并在 `release-notes/<版本>.md` 写纯文本更新说明。
+2. 本地构建并生成发布文件：
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\release.ps1
+   ```
+
+   脚本读取 `.keys\dingdang-updater.key` 与 `.keys\dingdang-updater.key.password`（也可用 `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 环境变量），执行 `npm run tauri build`，把签名安装包、`.sig` 与 `latest.json` 写入 `release\<版本>\`。`latest.json` 的下载地址固定指向 GitHub Release，安装包文件名固定为 `dingdang_<版本>_x64-setup.exe`。
+3. 发布：提交并推送与版本号相同的 tag，例如：
+
+   ```powershell
+   git tag 0.4.1
+   git push origin 0.4.1
+   ```
+
+   `.github/workflows/release.yml` 会重新构建、创建草稿 Release、上传安装包、`.sig` 与 `latest.json`，最后才发布草稿。仓库需要提前在 Settings → Secrets and variables → Actions 里设置 `TAURI_SIGNING_PRIVATE_KEY`（私钥文件全文）与 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 两个 secret。
+
+   也可以手动发布：创建 tag 与版本号相同的 GitHub Release（先存为草稿），上传 `release\<版本>\` 下的安装包、`.sig` 与 `latest.json`，再发布。tag 必须与 `version` 完全一致；Release 发布后才是 `latest`。
+4. 验证：用上一版本安装包安装后启动应用，确认「检查更新」或静默检查发现新版本，点击「下载并安装」后应用自动重启且版本变为新版本。签名错误、断网、取消或版本相同应保持原版本并给出正确状态。
+
+更新签名密钥只生成一次并长期沿用。私钥或密码丢失后，已安装的客户端无法验证后续更新，只能让用户手动重装；私钥泄露则可能被用来签发伪造更新。`.keys\` 已加入 `.gitignore`，不要提交、打包或外传，请另外做好离线备份。更换密钥并修改 `tauri.conf.json` 中的 `pubkey` 会让旧版本不再信任新清单，需要用户手动安装一次。Windows Authenticode 代码签名与 updater 签名无关，可以另配以减少 SmartScreen 提示。
 
 ## 电子印章
 
@@ -145,6 +178,25 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - 任意文件转 Base64 或 Data URL；粘贴 Base64 / Data URL 还原文件并保存。
 - URL 组件或完整链接编码解码；查询参数自动解析为键值表，可复制单个参数值。
 
+## 颜色转换
+
+- 一个输入框接受 HEX（`#RGB` / `#RRGGBB`，6 位可不带 `#`）、`rgb()/rgba()`、`hsl()/hsla()`、`hsv()/hsb()`、`cmyk()` 与裸 `r, g, b`；仅支持不透明颜色。
+- 实时色块预览与系统取色器；输出 HEX / RGB / HSL / HSV / CMYK，每项可一键复制；非法输入只显示一行错误提示。
+
+## 禁用 Windows 更新
+
+- 暂停截止日期可配置：工具提供「1 个月 / 半年 / 1 年 / 5 年 / 10 年 / 20 年」快捷选项，也可以用日期选择器自定义（默认 20 年后，范围为明天到 10000 天内）。写入 `HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings` 下的 `FlightSettingsMaxPauseDays`（DWORD，10000）与六个暂停时间字符串；`Pause*StartTime` 为当前 UTC 时间，`Pause*EndTime` 为所选日期的 `23:59:59Z`，格式为 `yyyy-MM-ddTHH:mm:ssZ`。
+- 打开工具时读取注册表，在标题旁显示「已禁用 · 至 YYYY-MM-DD」或「未禁用」；存在暂停设置时可一键恢复（删除这 7 个值，回到 Windows 默认设置）。
+- 写入需要管理员权限：通过系统 UAC 提示授权后执行，取消授权不会修改任何设置；写入成功或失败都会回到界面提示。
+- 界面保持简洁：状态、日期选择与操作按钮，没有大段说明。
+- 全部在本机完成，不联网。
+
+## 端口 / 进程查看
+
+- 列出本机正在监听的 TCP 端口与绑定的 UDP 端点：协议、本地地址、端口、PID、进程名；按端口、PID、进程或地址搜索，可按 TCP / UDP 筛选，支持刷新。
+- 每行可「结束进程」（先确认）；结束成功自动刷新列表，失败给出错误提示。
+- 使用 Windows 自带 NetTCPIP 模块读取端口并以 `Get-Process` 补全进程名；结束进程通过 `Stop-Process` 完成；全部本地执行，无需管理员权限（受保护进程可能拒绝结束）。
+
 ## PDF 工具箱
 
 - 合并多个 PDF，可上移 / 下移调整顺序；提取、删除、旋转指定页面。
@@ -156,8 +208,8 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 ## 已实现
 
 - 无边框窗口与自绘顶栏：拖动、最小化、最大化、关闭
-- 工具分组侧栏：全部工具、文书、图像、音频、开发，带数量
-- 常驻搜索：Ctrl K 聚焦，跨十四个工具匹配名称、说明与标签，回车打开第一个结果
+- 工具分组侧栏：全部工具、文书、图像、音频、开发、系统，带数量
+- 常驻搜索：Ctrl K 聚焦，跨十七个工具匹配名称、说明与标签，回车打开第一个结果
 - 浅色默认，深色切换，选择在本地保存
 - 两列工具卡片，含悬停、键盘焦点与「打开」动作
 - 电子印章工具：四种模式、实时预览、PNG/SVG 导出与原生保存对话框
@@ -165,6 +217,10 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - 证件照工具：规格切换、本地换底色、构图辅助线、300 DPI/原图分辨率导出与 6 寸排版导出
 - PDF 转 HTML 工具：逐页预览、可编辑文字层、可替换图片、单文件导出与保存副本
 - HTML 转 PPT 工具：真实浏览器渲染、逐页预览与缩略图、可编辑文本框与独立图片、装饰背景底图、自动分页、三档清晰度与 PPTX 导出
+- 禁用 Windows 更新工具：状态读取、快捷时长 / 日期选择、UAC 提权写入暂停设置与一键恢复
+- 颜色转换工具：HEX / RGB / HSL / HSV / CMYK 互转、系统取色器、逐项复制与输入校验
+- 端口 / 进程查看工具：监听端口列表、搜索与协议筛选、进程结束确认与刷新
+- 应用内更新：启动静默检查、侧栏「检查更新」、更新说明、下载进度、签名校验、被动安装与自动重启；GitHub Release 签名清单与 tag 触发的发布工作流
 - 空搜索、空分组、未知工具的状态；Escape 返回
 
 ## 目录
@@ -175,6 +231,10 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/pages/IdPhotoTool.tsx`：证件照工作区、预览、换底色、排版与导出
 - `src/pages/PdfTool.tsx`：PDF 转 HTML 工作区、预览、设置与导出
 - `src/pages/HtmlToPptTool.tsx`：HTML 转 PPT 工作区、逐页预览、转换设置与导出
+- `src/pages/WindowsUpdateTool.tsx`：禁用 Windows 更新工作台、状态显示与确认操作
+- `src/pages/ColorTool.tsx`：颜色转换工作台（输入、取色、格式输出与复制）
+- `src/pages/PortsTool.tsx`：端口列表、搜索 / 筛选与结束进程确认
+- `src/components/UpdateControl.tsx`：检查更新入口、静默检查、更新弹窗、下载进度与安装重启
 - `src/pages/AudioTool.tsx`：音频转换工作区、批量列表、进度与输出设置
 - `src/pages/KeyTool.tsx`：随机密钥与批量标识符生成
 - `src/pages/PasswordTool.tsx`：随机密码生成、字符集与长度设置
@@ -184,17 +244,24 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/idphoto/`：证件照规格、背景抠图、6 寸排版与 DPI 元数据
 - `src-tauri/src/pdf.rs`：PDFium 对象抽取、字体/图片/SVG 重组与单文件 HTML 输出
 - `src-tauri/src/html2ppt/`：无头浏览器与 DOM 结构提取（`cdp.rs` 与 `assets/*.js`、`assets/hide.css`）、会话与转换流程（`mod.rs`）、原生文本框 / 图片的 PPTX 打包（`pptx.rs` 与主题母版资源）
+- `src-tauri/src/winupdate.rs`：读取 Windows 更新暂停设置、生成 PowerShell 脚本并通过 UAC 提权执行、恢复默认值
+- `src-tauri/src/ports.rs`：端口列表与进程结束的 PowerShell 封装
+- `src/color/color.ts`：HEX / RGB / HSL / HSV / CMYK 转换与输入解析
 - `src/pdf/`：前端保存单文件 HTML
 - `src-tauri/resources/`：`pdfium.dll` 与其 BSD 许可
 - `src/components/`：自绘顶栏、侧栏、工具卡片
 - `src/tools.ts`：工具与分组的产品内容
 - `src/styles/global.css`：布局、主题变量与视觉细节
-- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css`：各工具的工作区布局
+- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css` / `winupdate.css` / `color.css` / `ports.css`：各工具的工作区布局
 - `src/styles/fonts.css`：内置字体声明
-- `src-tauri/`：Tauri 外壳、窗口配置、dialog 插件与图标
+- `src-tauri/`：Tauri 外壳、窗口配置、dialog / updater / process 插件与图标
 - `public/app.png`：应用图标；`src-tauri/icons` 由它生成并携带来源信息
 - `public/fonts/`：两款内置篆体、授权文件与来源说明
 - `scripts/generate-font-coverage.py`：从字体 cmap 生成缺字检查数据
+- `scripts/release.ps1`：统一版本校验、签名构建、发布文件收集
+- `scripts/collect-update.mjs`：复制 ASCII 文件名的签名安装包并生成 `latest.json`
+- `.github/workflows/release.yml`：版本 tag 触发构建、草稿上传、发布 Release
+- `release-notes/`：各版本更新说明（纯文本，写入更新弹窗与 Release）
 
 ## 设计
 
