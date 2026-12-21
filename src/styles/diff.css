@@ -1,0 +1,227 @@
+.tool-page.diff-page {
+  display: flex;
+  flex-direction: column;
+  max-width: 1240px;
+  min-height: 100%;
+  padding: 12px 28px 24px;
+  --diff-add-bg: rgba(22, 163, 74, 0.1);
+  --diff-add-mark: rgba(22, 163, 74, 0.25);
+  --diff-add-fg: #067647;
+  --diff-del-bg: rgba(220, 38, 38, 0.1);
+  --diff-del-mark: rgba(220, 38, 38, 0.24);
+  --diff-del-fg: #b42318;
+}
+
+:root[data-theme="dark"] .tool-page.diff-page {
+  --diff-add-bg: rgba(74, 222, 128, 0.12);
+  --diff-add-mark: rgba(74, 222, 128, 0.28);
+  --diff-add-fg: #4ade80;
+  --diff-del-bg: rgba(248, 113, 113, 0.12);
+  --diff-del-mark: rgba(248, 113, 113, 0.28);
+  --diff-del-fg: #f87171;
+}
+
+.diff-page .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.diff-switch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.diff-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diff-stat-add {
+  color: var(--diff-add-fg);
+  font-weight: 600;
+}
+
+.diff-stat-del {
+  color: var(--diff-del-fg);
+  font-weight: 600;
+}
+
+.diff-stat-same {
+  color: var(--text-2);
+}
+
+.diff-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.diff-input-body {
+  height: 185px;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.diff-pane-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.diff-result-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 300px;
+  margin-top: 14px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.diff-scroll {
+  flex: 1;
+  min-height: 260px;
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+  background: var(--bg);
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.diff-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.diff-table.is-wrap {
+  width: 100%;
+}
+
+.diff-split-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px minmax(0, 1fr);
+}
+
+.diff-unified-row {
+  display: grid;
+  grid-template-columns: 46px 46px 24px minmax(0, 1fr);
+}
+
+.diff-ln {
+  padding: 1px 8px 1px 4px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid var(--border);
+}
+
+.diff-ln.is-right {
+  border-left: 1px solid var(--border);
+}
+
+.diff-sign {
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  user-select: none;
+  border-right: 1px solid var(--border);
+}
+
+.diff-cell {
+  padding: 1px 12px;
+  color: var(--text);
+  white-space: pre;
+}
+
+.diff-table.is-wrap .diff-cell {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diff-cell.is-add,
+.diff-ln.is-add,
+.diff-sign.is-add {
+  background: var(--diff-add-bg);
+}
+
+.diff-sign.is-add {
+  color: var(--diff-add-fg);
+  font-weight: 600;
+}
+
+.diff-cell.is-remove,
+.diff-ln.is-remove,
+.diff-sign.is-remove {
+  background: var(--diff-del-bg);
+}
+
+.diff-sign.is-remove {
+  color: var(--diff-del-fg);
+  font-weight: 600;
+}
+
+.diff-cell.is-empty,
+.diff-ln.is-empty {
+  background: color-mix(in srgb, var(--hover) 45%, transparent);
+}
+
+.diff-mark-add {
+  background: var(--diff-add-mark);
+  border-radius: 3px;
+}
+
+.diff-mark-del {
+  background: var(--diff-del-mark);
+  border-radius: 3px;
+}
+
+.diff-fold {
+  padding: 4px 14px;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  text-align: center;
+  background: color-mix(in srgb, var(--hover) 65%, transparent);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (max-width: 1120px) {
+  .tool-page.diff-page {
+    padding: 10px 24px 20px;
+  }
+}
+
+@media (max-width: 980px) {
+  .diff-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diff-split-row {
+    grid-template-columns: 40px minmax(0, 1fr) 40px minmax(0, 1fr);
+  }
+}

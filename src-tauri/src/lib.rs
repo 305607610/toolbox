@@ -1,9 +1,13 @@
 mod audio;
+mod filelock;
 mod font;
 mod html2ppt;
 mod pdf;
 mod pdftools;
 mod ports;
+mod textencoding;
+mod winps;
+mod winswitches;
 mod winupdate;
 
 use base64::Engine;
@@ -198,7 +202,14 @@ pub fn run() {
             winupdate::windows_update_disable,
             winupdate::windows_update_restore,
             ports::ports_list,
-            ports::ports_kill
+            ports::ports_kill,
+            filelock::filelock_inspect,
+            filelock::filelock_kill,
+            winswitches::winswitches_list,
+            winswitches::winswitches_set,
+            winswitches::winswitches_restart_explorer,
+            textencoding::text_encoding_inspect,
+            textencoding::text_encoding_convert
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

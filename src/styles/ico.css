@@ -1,0 +1,98 @@
+.ico-card-body {
+  padding: 20px;
+}
+
+.ico-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+}
+
+.ico-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.ico-stage {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  background:
+    linear-gradient(45deg, var(--hover) 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(-45deg, var(--hover) 25%, transparent 25%) 0 6px / 12px 12px,
+    linear-gradient(45deg, transparent 75%, var(--hover) 75%) 6px -6px / 12px 12px,
+    linear-gradient(-45deg, transparent 75%, var(--hover) 75%) -6px 0 / 12px 12px,
+    var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ico-stage img {
+  display: block;
+  object-fit: contain;
+}
+
+.ico-tile-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ico-tile-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ico-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ico-size-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ico-size-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 4px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition:
+    color 140ms var(--ease),
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.ico-size-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.ico-size-btn.is-active {
+  color: var(--accent-strong);
+  font-weight: 600;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

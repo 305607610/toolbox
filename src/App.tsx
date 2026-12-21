@@ -8,9 +8,12 @@ import AudioTool from "./pages/AudioTool";
 import ColorTool from "./pages/ColorTool";
 import CompressTool from "./pages/CompressTool";
 import ConvertTool from "./pages/ConvertTool";
+import DiffTool from "./pages/DiffTool";
 import EncodingTool from "./pages/EncodingTool";
+import FileLockTool from "./pages/FileLockTool";
 import Home from "./pages/Home";
 import HtmlToPptTool from "./pages/HtmlToPptTool";
+import IcoTool from "./pages/IcoTool";
 import IdPhotoTool from "./pages/IdPhotoTool";
 import ImageEditTool from "./pages/ImageEditTool";
 import JsonTool from "./pages/JsonTool";
@@ -21,7 +24,9 @@ import PdfToolsTool from "./pages/PdfToolsTool";
 import PortsTool from "./pages/PortsTool";
 import QrCodeTool from "./pages/QrCodeTool";
 import SealTool from "./pages/SealTool";
+import TextEncodingTool from "./pages/TextEncodingTool";
 import ToolPage from "./pages/ToolPage";
+import WinSwitchesTool from "./pages/WinSwitchesTool";
 import WindowsUpdateTool from "./pages/WindowsUpdateTool";
 import { useThemePreference } from "./hooks/useThemePreference";
 
@@ -115,16 +120,21 @@ export default function App() {
               <Route path="tool/html2ppt" element={<HtmlToPptTool />} />
               <Route path="tool/convert" element={<ConvertTool />} />
               <Route path="tool/imageedit" element={<ImageEditTool />} />
+              <Route path="tool/ico" element={<IcoTool />} />
               <Route path="tool/qrcode" element={<QrCodeTool />} />
               <Route path="tool/audio" element={<AudioTool />} />
               <Route path="tool/keygen" element={<KeyTool />} />
               <Route path="tool/password" element={<PasswordTool />} />
               <Route path="tool/json" element={<JsonTool />} />
               <Route path="tool/base64" element={<EncodingTool />} />
+              <Route path="tool/diff" element={<DiffTool />} />
               <Route path="tool/color" element={<ColorTool />} />
               <Route path="tool/winupdate" element={<WindowsUpdateTool />} />
+              <Route path="tool/winswitches" element={<WinSwitchesTool />} />
               <Route path="tool/ports" element={<PortsTool />} />
+              <Route path="tool/filelock" element={<FileLockTool />} />
               <Route path="tool/pdftools" element={<PdfToolsTool />} />
+              <Route path="tool/textencoding" element={<TextEncodingTool />} />
               <Route path="tool/:toolId" element={<ToolPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

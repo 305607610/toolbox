@@ -1,14 +1,18 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  AppWindow,
   Binary,
   Braces,
   FileImage,
   FileCode2,
+  FileLock2,
   FileStack,
+  GitCompare,
   IdCard,
   ImageDown,
   KeyRound,
   KeySquare,
+  Languages,
   Music2,
   Network,
   Palette,
@@ -17,6 +21,7 @@ import {
   ShieldOff,
   SlidersHorizontal,
   Stamp,
+  ToggleLeft,
 } from "lucide-react";
 
 export type ToolId =
@@ -27,16 +32,21 @@ export type ToolId =
   | "html2ppt"
   | "convert"
   | "imageedit"
+  | "ico"
   | "qrcode"
   | "json"
   | "base64"
+  | "diff"
   | "pdftools"
+  | "textencoding"
   | "audio"
   | "password"
   | "keygen"
   | "winupdate"
+  | "winswitches"
   | "color"
-  | "ports";
+  | "ports"
+  | "filelock";
 export type ToolGroupId = "documents" | "images" | "audio" | "dev" | "system";
 
 export interface ToolGroup {
@@ -104,6 +114,16 @@ export const tools: Tool[] = [
     planned: [],
   },
   {
+    id: "textencoding",
+    name: "文本编码转换",
+    groupId: "documents",
+    description:
+      "自动识别并批量转换 UTF-8、GBK、Big5、UTF-16 等文本编码与换行符",
+    tags: ["UTF-8", "GBK", "编码转换", "乱码修复"],
+    icon: Languages,
+    planned: [],
+  },
+  {
     id: "compress",
     name: "图片压缩",
     groupId: "images",
@@ -141,6 +161,16 @@ export const tools: Tool[] = [
       "批量旋转、翻转、裁剪、缩放与加水印，同一组设置一次套用到所有图片",
     tags: ["旋转", "裁剪", "缩放", "水印"],
     icon: SlidersHorizontal,
+    planned: [],
+  },
+  {
+    id: "ico",
+    name: "ICO 图标生成",
+    groupId: "images",
+    description:
+      "把 PNG、SVG 等图片按多种像素尺寸打包生成 Windows ICO 图标",
+    tags: ["ICO", "图标", "SVG", "多尺寸"],
+    icon: AppWindow,
     planned: [],
   },
   {
@@ -213,6 +243,15 @@ export const tools: Tool[] = [
     planned: [],
   },
   {
+    id: "diff",
+    name: "文本对比",
+    groupId: "dev",
+    description: "双栏或合并对比两段文本与代码，逐行高亮新增、删除与局部差异",
+    tags: ["对比", "Diff", "行内高亮", "文本"],
+    icon: GitCompare,
+    planned: [],
+  },
+  {
     id: "winupdate",
     name: "禁用 Windows 更新",
     groupId: "system",
@@ -222,12 +261,30 @@ export const tools: Tool[] = [
     planned: [],
   },
   {
+    id: "winswitches",
+    name: "Windows 常用开关",
+    groupId: "system",
+    description: "快速开关扩展名、经典右键菜单、长路径与休眠等常用系统设置",
+    tags: ["Windows", "系统开关", "右键菜单", "扩展名"],
+    icon: ToggleLeft,
+    planned: [],
+  },
+  {
     id: "ports",
     name: "端口 / 进程查看",
     groupId: "system",
     description: "查看本机监听的端口、PID 与进程，可结束占用端口的进程",
     tags: ["端口", "进程", "PID", "网络"],
     icon: Network,
+    planned: [],
+  },
+  {
+    id: "filelock",
+    name: "文件占用 / 解锁",
+    groupId: "system",
+    description: "查看正在占用文件或文件夹的进程，支持直接结束进程解除占用",
+    tags: ["文件占用", "解锁", "进程", "PID"],
+    icon: FileLock2,
     planned: [],
   },
 ];

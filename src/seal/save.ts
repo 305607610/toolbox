@@ -9,7 +9,8 @@ export type SaveFormat =
   | "pdf"
   | "txt"
   | "json"
-  | "html";
+  | "html"
+  | "ico";
 
 const MIME: Record<SaveFormat, string> = {
   png: "image/png",
@@ -20,6 +21,7 @@ const MIME: Record<SaveFormat, string> = {
   txt: "text/plain;charset=utf-8",
   json: "application/json;charset=utf-8",
   html: "text/html;charset=utf-8",
+  ico: "image/x-icon",
 };
 
 export type SaveResult =

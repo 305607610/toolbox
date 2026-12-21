@@ -1,10 +1,10 @@
 # 叮当
 
-叮当是一个 Windows 桌面工具合集。当前版本已实现十七个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、禁用 Windows 更新、端口 / 进程查看。
+叮当是一个 Windows 桌面工具合集。当前版本已实现二十二个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁。
 
 ## 技术栈
 
-Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。HTML 转 PPT 通过 DevTools 协议驱动本机已安装的 Microsoft Edge 或 Google Chrome 无头内核完成排版与截图，同时读取实时 DOM 的文字与图片结构，再由项目内置的 OOXML 打包器写成原生文本框与图片对象，不引入第二套浏览器内核，也不上传文件。禁用 Windows 更新使用 `winreg` 读取注册表，并以 PowerShell 的 `Start-Process -Verb RunAs` 请求管理员权限写入暂停设置。
+Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。HTML 转 PPT 通过 DevTools 协议驱动本机已安装的 Microsoft Edge 或 Google Chrome 无头内核完成排版与截图，同时读取实时 DOM 的文字与图片结构，再由项目内置的 OOXML 打包器写成原生文本框与图片对象，不引入第二套浏览器内核，也不上传文件。禁用 Windows 更新与 Windows 常用开关使用 `winreg` 读写注册表，涉及 HKLM 的系统修改通过 PowerShell `Start-Process -Verb RunAs` 请求管理员权限；文件占用查看调用 Windows Restart Manager API（`rstrtmgr.dll`），结束占用进程与端口查看共用自动提权结束封装；文本编码转换使用 `encoding_rs`（MIT/Apache-2.0）在本地完成识别与转码。
 
 界面控件使用 Ant Design 的成熟实现。界面功能图标使用 Lucide；品牌、应用与安装图标使用 `public/app.png`。
 
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 
 ## 发布版本
 
-1. 同步修改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的 `version`（目前为 `0.4.1`），并在 `release-notes/<版本>.md` 写纯文本更新说明。
+1. 同步修改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的 `version`（目前为 `0.5.0`），并在 `release-notes/<版本>.md` 写纯文本更新说明。
 2. 本地构建并生成发布文件：
 
    ```powershell
@@ -205,11 +205,38 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - 移除密码：输入密码后另存为无密码副本。
 - 页面级操作使用 PDFium，保留文字与矢量内容；加密 PDF 需先移除密码；全部本地完成。
 
+## 文件占用 / 解锁
+
+- 选择或输入文件、文件夹路径，调用 Windows Restart Manager API 检查正在占用该路径或目录下文件的进程（PID、应用名、类型、可执行路径）。
+- 文件夹检查会递归扫描目录内文件（单次上限 1000 个），跳过符号链接；支持直接结束占用进程并自动刷新结果，系统关键进程（PID ≤ 4、自身进程及关键服务）禁止结束。
+- 结束占用进程在无权限时自动触发管理员 UAC 提权重试，全部本地执行。
+
+## Windows 常用开关
+
+- 读取与切换 9 项可逆的 Windows 10/11 常用系统设置，分为「资源管理器与桌面」（显示文件扩展名、显示隐藏文件、桌面显示「此电脑」、Win11 经典右键菜单、任务栏时钟显示秒数）与「系统与隐私」（关闭任务栏联网搜索、关闭系统推荐与广告、启用长路径支持、关闭系统休眠）。
+- HKCU 常规设置即时写入并通知系统壳层刷新；涉及策略键或 HKLM 的设置（关闭任务栏联网搜索、长路径、休眠）通过 UAC 提权执行。
+- 顶部提供「重启资源管理器」按钮，便于经典右键菜单、搜索栏设置等立即生效。
+
+## ICO 图标生成
+
+- 拖入或选择 PNG、SVG、JPG、WebP、GIF、BMP、AVIF 图片，在本地多步降采样后打包为包含 32 位 RGBA PNG 帧的标准 Windows `.ico` 文件。
+- 支持自选尺寸（16 / 24 / 32 / 48 / 64 / 128 / 256）及预设（Windows 标准 / 网页 Favicon / 全选），可调缩放方式（居中完整 / 铺满裁切）、内边距（0–25%）、圆角（0–50%）与透明/纯色背景，并在棋盘格中逐尺寸实时预览。
+
+## 文本对比
+
+- 支持双栏对齐对比与合并视图，基于 Myers 行级差异算法与行内词元差异高亮，精准标出新增、删除与局部变更。
+- 支持「仅差异」折叠上下文、忽略空白、忽略大小写、自动换行、收起/展开输入区、交换左右、打开本地文本文件，并实时统计 `+新增 / -删除 / =相同` 行数。
+
+## 文本编码转换
+
+- 批量导入或拖入 TXT、CSV、SRT、JSON、日志等文本文件，自动检测 UTF-8（含 BOM）、UTF-16 LE/BE、GBK、GB18030、Big5、Shift-JIS、EUC-KR 与 Windows-1252，并识别换行符格式与疑似二进制文件。
+- 支持手动指定源编码试读预览（防乱码确认），批量转换为目标编码并可统一换行符（保持原样 / CRLF / LF）；遇到目标编码无法表示的字符时替换为 `?` 并统计提示。
+
 ## 已实现
 
 - 无边框窗口与自绘顶栏：拖动、最小化、最大化、关闭
 - 工具分组侧栏：全部工具、文书、图像、音频、开发、系统，带数量
-- 常驻搜索：Ctrl K 聚焦，跨十七个工具匹配名称、说明与标签，回车打开第一个结果
+- 常驻搜索：Ctrl K 聚焦，跨二十二个工具匹配名称、说明与标签，回车打开第一个结果
 - 浅色默认，深色切换，选择在本地保存
 - 两列工具卡片，含悬停、键盘焦点与「打开」动作
 - 电子印章工具：四种模式、实时预览、PNG/SVG 导出与原生保存对话框
@@ -219,7 +246,12 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - HTML 转 PPT 工具：真实浏览器渲染、逐页预览与缩略图、可编辑文本框与独立图片、装饰背景底图、自动分页、三档清晰度与 PPTX 导出
 - 禁用 Windows 更新工具：状态读取、快捷时长 / 日期选择、UAC 提权写入暂停设置与一键恢复
 - 颜色转换工具：HEX / RGB / HSL / HSV / CMYK 互转、系统取色器、逐项复制与输入校验
+- 文本对比工具：双栏 / 合并差异对比、行内局部高亮、上下文折叠与忽略选项
 - 端口 / 进程查看工具：监听端口列表、搜索与协议筛选、进程结束确认与刷新
+- 文件占用 / 解锁工具：文件与文件夹占用进程检查、类型识别与提权结束进程
+- Windows 常用开关工具：9 项常用注册表开关读取/切换与资源管理器重启
+- ICO 图标生成工具：多尺寸打包预览、圆角/内边距/背景调节与 `.ico` 导出
+- 文本编码转换工具：多编码自动识别、试读预览、换行符转换与批量转码导出
 - 应用内更新：启动静默检查、侧栏「检查更新」、更新说明、下载进度、签名校验、被动安装与自动重启；GitHub Release 签名清单与 tag 触发的发布工作流
 - 空搜索、空分组、未知工具的状态；Escape 返回
 
@@ -232,8 +264,13 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/pages/PdfTool.tsx`：PDF 转 HTML 工作区、预览、设置与导出
 - `src/pages/HtmlToPptTool.tsx`：HTML 转 PPT 工作区、逐页预览、转换设置与导出
 - `src/pages/WindowsUpdateTool.tsx`：禁用 Windows 更新工作台、状态显示与确认操作
+- `src/pages/WinSwitchesTool.tsx`：Windows 常用开关管理界面与资源管理器重启
 - `src/pages/ColorTool.tsx`：颜色转换工作台（输入、取色、格式输出与复制）
+- `src/pages/DiffTool.tsx` 与 `src/diff/diff.ts`：文本对比工作台、Myers 行级与行内差异算法
+- `src/pages/IcoTool.tsx` 与 `src/ico/ico.ts`：ICO 图标渲染、多尺寸预览与 `.ico` 打包
+- `src/pages/TextEncodingTool.tsx`：文本编码识别预览与批量转码工作台
 - `src/pages/PortsTool.tsx`：端口列表、搜索 / 筛选与结束进程确认
+- `src/pages/FileLockTool.tsx`：文件与文件夹占用检查及进程结束工作台
 - `src/components/UpdateControl.tsx`：检查更新入口、静默检查、更新弹窗、下载进度与安装重启
 - `src/pages/AudioTool.tsx`：音频转换工作区、批量列表、进度与输出设置
 - `src/pages/KeyTool.tsx`：随机密钥与批量标识符生成
@@ -244,15 +281,19 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/idphoto/`：证件照规格、背景抠图、6 寸排版与 DPI 元数据
 - `src-tauri/src/pdf.rs`：PDFium 对象抽取、字体/图片/SVG 重组与单文件 HTML 输出
 - `src-tauri/src/html2ppt/`：无头浏览器与 DOM 结构提取（`cdp.rs` 与 `assets/*.js`、`assets/hide.css`）、会话与转换流程（`mod.rs`）、原生文本框 / 图片的 PPTX 打包（`pptx.rs` 与主题母版资源）
+- `src-tauri/src/winps.rs`：PowerShell 执行、UAC 提权封装与通用进程结束
 - `src-tauri/src/winupdate.rs`：读取 Windows 更新暂停设置、生成 PowerShell 脚本并通过 UAC 提权执行、恢复默认值
+- `src-tauri/src/winswitches.rs`：9 项 Windows 常用开关的注册表读写、外壳通知与资源管理器重启
 - `src-tauri/src/ports.rs`：端口列表与进程结束的 PowerShell 封装
+- `src-tauri/src/filelock.rs`：Restart Manager 文件/目录占用扫描与进程结束
+- `src-tauri/src/textencoding.rs`：文本编码探测、预览解码、换行符整理与 `encoding_rs` 转码
 - `src/color/color.ts`：HEX / RGB / HSL / HSV / CMYK 转换与输入解析
 - `src/pdf/`：前端保存单文件 HTML
 - `src-tauri/resources/`：`pdfium.dll` 与其 BSD 许可
 - `src/components/`：自绘顶栏、侧栏、工具卡片
 - `src/tools.ts`：工具与分组的产品内容
 - `src/styles/global.css`：布局、主题变量与视觉细节
-- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css` / `winupdate.css` / `color.css` / `ports.css`：各工具的工作区布局
+- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css` / `winupdate.css` / `winswitches.css` / `color.css` / `ports.css` / `filelock.css` / `ico.css` / `diff.css` / `textencoding.css`：各工具的工作区布局
 - `src/styles/fonts.css`：内置字体声明
 - `src-tauri/`：Tauri 外壳、窗口配置、dialog / updater / process 插件与图标
 - `public/app.png`：应用图标；`src-tauri/icons` 由它生成并携带来源信息

@@ -1,0 +1,230 @@
+.tool-page.filelock-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 1240px;
+  height: 100%;
+  min-height: 560px;
+  padding: 12px 28px 24px;
+  --filelock-warn: #b42318;
+  --filelock-ok: #067647;
+}
+
+:root[data-theme="dark"] .tool-page.filelock-page {
+  --filelock-warn: #f87171;
+  --filelock-ok: #4ade80;
+}
+
+.filelock-page .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.filelock-topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  margin-bottom: 10px;
+}
+
+.filelock-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.filelock-path.ant-input-affix-wrapper {
+  flex: 1 1 320px;
+  min-width: 220px;
+}
+
+.filelock-path .ant-input-prefix {
+  color: var(--text-2);
+}
+
+.filelock-count {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filelock-count.is-clear {
+  color: var(--filelock-ok);
+}
+
+.filelock-error {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  color: var(--filelock-warn);
+  font-size: 12px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--filelock-warn) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--filelock-warn) 28%, var(--border));
+  border-radius: 10px;
+}
+
+.filelock-empty-wrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0 40px;
+}
+
+.filelock-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+  min-height: 360px;
+  padding: 40px 28px;
+  text-align: center;
+  background: var(--card);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+}
+
+.filelock-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.filelock-empty-card h2 {
+  margin: 0 0 22px;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.filelock-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.filelock-table-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.filelock-target-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filelock-target-path {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filelock-target-meta {
+  flex: none;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filelock-table-card .ant-table-wrapper {
+  flex: 1;
+  min-height: 0;
+}
+
+.filelock-table-card .ant-table {
+  background: transparent;
+}
+
+.filelock-table-card .ant-table-thead > tr > th {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.filelock-table-card .ant-table-tbody > tr > td {
+  font-size: 13px;
+}
+
+.filelock-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--hover) 60%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.filelock-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.filelock-sub {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.filelock-kill.ant-btn {
+  height: 24px;
+  padding-inline: 4px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 1120px) {
+  .tool-page.filelock-page {
+    padding: 10px 24px 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .filelock-count {
+    margin-left: 0;
+  }
+}

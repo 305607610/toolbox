@@ -8,14 +8,11 @@
 //! `Start-Process -Verb RunAs`; the original non-elevated app receives the
 //! outcome through a temporary result file.
 
-use std::fs;
-use std::process::{Command, Stdio};
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use base64::Engine;
 use serde::Serialize;
 use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ};
 use winreg::RegKey;
+
+use crate::winps::{ps_single_quote, run_elevated};
 
 const SETTINGS_SUBKEY: &str = r"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
 const SETTINGS_PATH_PS: &str = r"HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
@@ -92,28 +89,6 @@ fn read_status() -> Result<WindowsUpdateStatus, String> {
     })
 }
 
-fn encode_powershell(script: &str) -> String {
-    let bytes: Vec<u8> = script
-        .encode_utf16()
-        .flat_map(|unit| unit.to_le_bytes())
-        .collect();
-    base64::engine::general_purpose::STANDARD.encode(bytes)
-}
-
-fn powershell_path() -> String {
-    if let Ok(root) = std::env::var("SystemRoot") {
-        let candidate = format!(r"{root}\System32\WindowsPowerShell\v1.0\powershell.exe");
-        if std::path::Path::new(&candidate).is_file() {
-            return candidate;
-        }
-    }
-    "powershell.exe".to_string()
-}
-
-fn ps_single_quote(value: &str) -> String {
-    value.replace('\'', "''")
-}
-
 const DISABLE_SCRIPT: &str = r#"$ErrorActionPreference = 'Stop'
 $resultPath = '__RESULT__'
 try {
@@ -163,29 +138,6 @@ try {
 } catch {
     if ($resultPath) {
         [System.IO.File]::WriteAllText($resultPath, 'ERR:' + $_.Exception.Message, [System.Text.Encoding]::UTF8)
-    }
-    exit 1
-}
-"#;
-
-/// Runs `inner` in an elevated Windows PowerShell through a UAC prompt. The
-/// outer script is itself non-elevated and only hands the encoded inner script
-/// to `Start-Process -Verb RunAs`.
-const LAUNCHER_SCRIPT: &str = r#"$ErrorActionPreference = 'Stop'
-$resultPath = '__RESULT__'
-try {
-    $encoded = '__ENCODED__'
-    $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand ' + $encoded
-    $process = Start-Process -FilePath $shell -ArgumentList $arguments -Verb RunAs -Wait -PassThru -WindowStyle Hidden
-    exit $process.ExitCode
-} catch {
-    $message = $_.Exception.Message
-    if ($null -eq $message) { $message = '无法请求管理员权限' }
-    if ($message -match 'cancel|取消|1223') {
-        [System.IO.File]::WriteAllText($resultPath, 'CANCELLED', [System.Text.Encoding]::UTF8)
-    } else {
-        [System.IO.File]::WriteAllText($resultPath, 'ERR:' + $message, [System.Text.Encoding]::UTF8)
     }
     exit 1
 }
@@ -244,85 +196,6 @@ fn restore_script(registry_path: &str, result_path: &str) -> String {
         .replace("__RESULT__", &ps_single_quote(result_path))
 }
 
-fn launcher_script(inner: &str, result_path: &str) -> String {
-    LAUNCHER_SCRIPT
-        .replace("__ENCODED__", &encode_powershell(inner))
-        .replace("__RESULT__", &ps_single_quote(result_path))
-}
-
-fn read_result(path: &std::path::Path) -> String {
-    let bytes = fs::read(path).unwrap_or_default();
-    String::from_utf8_lossy(&bytes)
-        .trim_start_matches('\u{feff}')
-        .trim()
-        .to_string()
-}
-
-/// Runs the elevation launcher and returns its result file contents. The
-/// result path is embedded in both scripts rather than passed through an
-/// environment variable, because an elevated process does not necessarily
-/// inherit variables that were only set for the calling process.
-fn run_elevated(
-    action: &str,
-    build_inner: impl FnOnce(&str) -> String,
-) -> Result<(), String> {
-    let dir = std::env::temp_dir().join("dingdang-winupdate");
-    fs::create_dir_all(&dir).map_err(|error| format!("无法创建临时目录：{error}"))?;
-    let stamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|value| value.as_nanos())
-        .unwrap_or_default();
-    let result_path = dir.join(format!("result-{}-{stamp}.txt", std::process::id()));
-    let _ = fs::remove_file(&result_path);
-
-    let result_text = result_path.to_string_lossy().into_owned();
-    let inner = build_inner(&result_text);
-    let encoded = encode_powershell(&launcher_script(&inner, &result_text));
-    let mut command = Command::new(powershell_path());
-    command
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-EncodedCommand",
-            &encoded,
-        ])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
-
-    let output = command
-        .output()
-        .map_err(|error| format!("无法启动 PowerShell：{error}"))?;
-    let result = read_result(&result_path);
-    let _ = fs::remove_file(&result_path);
-
-    if result == "OK" {
-        return Ok(());
-    }
-    if result == "CANCELLED" {
-        return Err("已取消管理员授权。".to_string());
-    }
-    if let Some(message) = result.strip_prefix("ERR:") {
-        return Err(format!("{action}失败：{message}"));
-    }
-
-    let code = output.status.code().unwrap_or(-1);
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    if stderr.is_empty() {
-        Err(format!("{action}失败（PowerShell 退出码 {code}）。"))
-    } else {
-        Err(format!("{action}失败（PowerShell 退出码 {code}）：{stderr}"))
-    }
-}
-
 #[tauri::command]
 pub fn windows_update_status() -> Result<WindowsUpdateStatus, String> {
     read_status()
@@ -332,7 +205,7 @@ pub fn windows_update_status() -> Result<WindowsUpdateStatus, String> {
 pub async fn windows_update_disable(end_date: String) -> Result<WindowsUpdateStatus, String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<WindowsUpdateStatus, String> {
         let end_utc = end_timestamp_for(&end_date)?;
-        run_elevated("禁用 Windows 更新", |result_path| {
+        run_elevated("dingdang-winupdate", "result", "禁用 Windows 更新", |result_path| {
             disable_script(SETTINGS_PATH_PS, result_path, &end_utc)
         })?;
         read_status()
@@ -344,7 +217,7 @@ pub async fn windows_update_disable(end_date: String) -> Result<WindowsUpdateSta
 #[tauri::command]
 pub async fn windows_update_restore() -> Result<WindowsUpdateStatus, String> {
     tauri::async_runtime::spawn_blocking(|| -> Result<WindowsUpdateStatus, String> {
-        run_elevated("恢复 Windows 更新", |result_path| {
+        run_elevated("dingdang-winupdate", "result", "恢复 Windows 更新", |result_path| {
             restore_script(SETTINGS_PATH_PS, result_path)
         })?;
         read_status()
@@ -356,6 +229,11 @@ pub async fn windows_update_restore() -> Result<WindowsUpdateStatus, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::winps::{encode_powershell, launcher_script, powershell_path, read_result_file};
+    use base64::Engine;
+    use std::fs;
+    use std::process::Command;
+    use std::time::{SystemTime, UNIX_EPOCH};
     use winreg::enums::{HKEY_CURRENT_USER, KEY_ALL_ACCESS};
 
     fn run_script_direct(build: impl FnOnce(&str) -> String) -> (i32, String) {
@@ -381,7 +259,7 @@ mod tests {
             ])
             .output()
             .expect("run script");
-        let result = read_result(&result_path);
+        let result = read_result_file(&result_path);
         let _ = fs::remove_file(&result_path);
         (output.status.code().unwrap_or(-1), result)
     }

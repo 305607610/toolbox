@@ -1,6 +1,6 @@
 [package]
 name = "toolbox"
-version = "0.4.2"
+version = "0.5.0"
 description = "叮当，一个 Windows 桌面工具合集"
 authors = ["toolbox"]
 edition = "2024"
@@ -35,6 +35,15 @@ url = "2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 time = { version = "0.3", features = ["formatting"] }
 winreg = "0.56"
+encoding_rs = "0.8"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_RestartManager",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 

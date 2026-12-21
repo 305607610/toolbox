@@ -1,7 +1,7 @@
 {
   "name": "toolbox",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "叮当，一个 Windows 桌面工具合集",
   "type": "module",
   "scripts": {

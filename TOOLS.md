@@ -8,11 +8,11 @@
 
 | 分组 | 工具 |
 | --- | --- |
-| 文书 | 电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱 |
-| 图像 | 图片压缩、证件照、图片格式转换、图片处理、二维码 |
+| 文书 | 电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换 |
+| 图像 | 图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码 |
 | 音频 | 音频转换 |
-| 开发 | JSON 格式化、Base64 / URL 编解码、颜色转换 |
-| 系统 | 禁用 Windows 更新、端口 / 进程查看 |
+| 开发 | 密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比 |
+| 系统 | 禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁 |
 
 ---
 
@@ -340,3 +340,95 @@
 - `src-tauri/nsis/installer.nsi` 沿用 Tauri 模板，已支持 updater 传入的 `/P`（被动）、`/UPDATE`、`/R`（重启）与 `/ARGS`；更新沿用注册表记录的安装目录。
 - 发布：`scripts/release.ps1` 检查三处版本一致、读取签名密钥、执行 `npm run tauri build`，再调用 `scripts/collect-update.mjs` 生成 `release/<版本>/` 下的签名安装包、`.sig`、`release-notes.txt` 与 `latest.json`。`.github/workflows/release.yml` 在推送与版本相同的 tag 时构建，先建草稿 Release、上传全部文件，再发布；需要两个签名 secret。
 - 签名密钥：`.keys/dingdang-updater.key` 与密码文件仅本地保留且被 git 忽略；公钥写死在 `tauri.conf.json`。密钥丢失或更换会导致旧客户端无法自动更新，必须离线备份。
+
+---
+
+## 13. 文件占用 / 解锁
+
+检查正在占用文件或文件夹的进程，支持直接结束进程解除占用。
+
+### 功能模块
+
+- [x] 选择目标：通过原生对话框选择文件或文件夹，或直接输入 / 粘贴路径（自动清理两端引号）回车检测。
+- [x] 占用检测：调用 Windows Restart Manager API；文件夹递归扫描内部文件（单次上限 1000 个，跳过符号链接）。
+- [x] 列表展示：显示应用 / 进程名、类型（应用 / 服务 / 资源管理器 / 控制台 / 系统关键）、PID 与可执行路径。
+- [x] 解除占用：每行提供「结束进程」（先确认；PID ≤ 4、自身进程及系统关键进程不提供），结束失败遇权限不足自动触发 UAC 提权重试，成功后自动重新检测。
+
+### 实现要点
+
+- `src-tauri/src/filelock.rs`：通过 `windows-sys` 调用 `rstrtmgr.dll`（`RmStartSession` / `RmRegisterResources` / `RmGetList`）与 `QueryFullProcessImageNameW`，结束进程复用 `src-tauri/src/winps.rs`。
+- `src/pages/FileLockTool.tsx` 与 `src/styles/filelock.css`：路径工具栏、空状态卡片与 Ant Design Table 列表。
+
+---
+
+## 14. Windows 常用开关
+
+集中管理常用的可逆 Windows 10/11 系统设置开关。
+
+### 功能模块
+
+- [x] 状态读取：打开即从注册表读取 9 项开关的真实状态。
+- [x] 资源管理器与桌面组：显示文件扩展名、显示隐藏文件、桌面显示「此电脑」、Win11 经典右键菜单、任务栏时钟显示秒数。
+- [x] 系统与隐私组：关闭任务栏联网搜索、关闭系统推荐与广告、启用长路径支持（260 字符限制）、关闭系统休眠（删除休眠文件）。
+- [x] 权限分级：HKCU 常规开关通过 `winreg` 直接写入并发送壳层通知；策略键与 HKLM / `powercfg` 开关（关闭任务栏联网搜索、长路径、休眠）通过 UAC 提权执行。
+- [x] 资源管理器重启：顶部提供确认弹窗重启资源管理器按钮，修改相关选项时高亮提示。
+
+### 实现要点
+
+- `src-tauri/src/winswitches.rs`：`winreg` 读写 HKCU / HKLM 状态，`SHChangeNotify` / `WM_SETTINGCHANGE` 通知刷新，提权与进程重启复用 `src-tauri/src/winps.rs`。
+- `src/pages/WinSwitchesTool.tsx` 与 `src/styles/winswitches.css`：分组卡片与 Ant Design Switch 列表。
+
+---
+
+## 15. ICO 图标生成
+
+把 PNG、SVG 等图片打包生成多尺寸的 Windows `.ico` 图标。
+
+### 功能模块
+
+- [x] 图片输入：拖入或选择 PNG、SVG、JPG、WebP、GIF、BMP、AVIF。
+- [x] 多尺寸打包：支持 16 / 24 / 32 / 48 / 64 / 128 / 256 七档像素尺寸自由多选，并提供「Windows 标准」「网页 Favicon」「全选」预设。
+- [x] 画面调节：缩放方式（居中完整 / 铺满裁切）、内边距（0–25%）、圆角（0–50%）与透明 / 纯色背景。
+- [x] 实时预览与导出：在棋盘格中逐尺寸预览像素效果与单帧体积，写入标准 `ICONDIR` + PNG 帧导出 `.ico`。
+
+### 实现要点
+
+- `src/ico/ico.ts`：矢量/位图解码、多步降采样渲染、圆角裁切与二进制 `ICONDIR` 打包；`src/seal/save.ts` 增加 `ico` 导出支持。
+- `src/pages/IcoTool.tsx` 与 `src/styles/ico.css`：棋盘格预览网格与右侧设置面板。
+
+---
+
+## 16. 文本对比
+
+对比两段文本或本地文件的差异，支持双栏与合并视图。
+
+### 功能模块
+
+- [x] 双输入区：支持直接粘贴或打开本地文本文件，可收起 / 展开输入区与交换左右内容。
+- [x] 差异视图：支持「双栏」对齐视图与「合并」视图，实时统计 `+新增 / -删除 / =相同` 行数。
+- [x] 差异过滤与选项：支持「仅差异」折叠未变更上下文（保留前后 3 行）、忽略空白、忽略大小写、自动换行。
+- [x] 局部高亮：配对修改行自动按词元对比高亮行内局部变更。
+
+### 实现要点
+
+- `src/diff/diff.ts`：前缀/后缀裁剪 + Myers 差异算法、行内词元差异与上下文折叠。
+- `src/pages/DiffTool.tsx` 与 `src/styles/diff.css`：对齐网格视图、主题差异配色与工具栏。
+
+---
+
+## 17. 文本编码转换
+
+自动识别并批量转换常见文本编码与换行符格式。
+
+### 功能模块
+
+- [x] 批量导入：拖入或选择多个文本文件，去重并读取字节。
+- [x] 编码识别：检测 BOM、无 BOM UTF-16、UTF-8 与候选启发式评分（GBK / GB18030 / Big5 / Shift-JIS / EUC-KR / Windows-1252），并标识换行符与疑似二进制文件。
+- [x] 试读预览：点击任意行弹窗预览前 12,000 字符，可在弹窗内切换源编码确认是否乱码。
+- [x] 批量转码：支持转为 UTF-8、UTF-8 (BOM)、GBK、GB18030、Big5、UTF-16 LE/BE、Shift-JIS、EUC-KR、Windows-1252，可选整理换行符（保持原样 / CRLF / LF）；不可表示字符替换为 `?` 并计数告警。
+- [x] 导出：单文件保存或批量导出到指定文件夹（追加「_转码」避免覆盖原文件）。
+
+### 实现要点
+
+- `src-tauri/src/textencoding.rs`：基于 `encoding_rs` 实现探测评分、预览截断、换行符规范化与无 HTML 实体转义的 `?` 替换编码。
+- `src/pages/TextEncodingTool.tsx` 与 `src/styles/textencoding.css`：批量列表、编码预览弹窗与右侧转码面板。
