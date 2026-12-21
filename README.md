@@ -1,10 +1,10 @@
 # 叮当
 
-叮当是一个 Windows 桌面工具合集。当前版本已实现十三个工具：电子印章、PDF 转 HTML、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码。
+叮当是一个 Windows 桌面工具合集。当前版本已实现十四个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、图片压缩、证件照、图片格式转换、图片处理、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码。
 
 ## 技术栈
 
-Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。
+Tauri 2 + React 19 + TypeScript + Ant Design 6 + Lucide + Vite；PDF 转换与页面处理使用 PDFium（BSD-3-Clause），PDF 字体映射与解密使用 lopdf（MIT），二维码生成使用 qrcode（MIT），识别使用 jsQR（Apache-2.0）。音频解密使用纯 Rust 的 AES / MD5 实现，转码调用本机 ffmpeg（需要 ffmpeg 在 PATH 中，或放到 `src-tauri/resources/ffmpeg/ffmpeg.exe`）。HTML 转 PPT 通过 DevTools 协议驱动本机已安装的 Microsoft Edge 或 Google Chrome 无头内核完成排版与截图，同时读取实时 DOM 的文字与图片结构，再由项目内置的 OOXML 打包器写成原生文本框与图片对象，不引入第二套浏览器内核，也不上传文件。
 
 界面控件使用 Ant Design 的成熟实现。界面功能图标使用 Lucide；品牌、应用与安装图标使用 `public/app.png`。
 
@@ -80,6 +80,18 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - 支持 144 / 192 / 300 DPI 与页面范围；加密 PDF 会请求密码。
 - 使用 PDFium（BSD-3-Clause）做对象级提取，`pdfium.dll` 随应用打包；运行时不联网。
 
+## HTML 转 PPT
+
+- 把本地 `.html` / `.htm` 转成真正可编辑的 `.pptx`：本机已安装的 Microsoft Edge 或 Google Chrome 无头内核负责排版与截图，同一时间从实时 DOM 读取文字、样式和图片位置，再重建为 PowerPoint 原生对象。
+- 文字是原生文本框：每个视觉行写入一个文本框，同一行里的不同样式（例如句末变色的 span）保留为多个文字段。字体、字号、粗细、斜体、颜色与透明度、下划线 / 删除线、字距、上下标都会写入；文本框位置按浏览器实测的行框定位，并按 PowerPoint 的字体度量做垂直对齐补偿。文字可以直接在 PowerPoint / WPS 里修改。
+- 图片是独立对象：`<img>`、内嵌 `<svg>` 与 `<canvas>` 按页面上的实际位置裁切成单独的图片，可移动、缩放、替换或删除；`object-fit`、圆角、滤镜等渲染效果与浏览器所见一致。
+- 卡片底色、圆角、边框、阴影、渐变、CSS 背景图与伪元素图标等装饰，保留为每页铺底的一整张背景图片。它不能单独编辑，但保证这些复杂样式与浏览器一致。
+- 自动分页：相邻的 `.slide`、`.page`、`.ppt-slide`、`.pptx-slide`、`[data-slide]`、`.slides > section`、`section.slide` 容器各占一页，也识别自定义类名上声明的 `break-after: page`；没有容器时按 HTML 的 `@page` 尺寸（缺省为 16:9）把普通长网页自动分页。页面加载时等待字体与图片就绪，并冻结过渡动画。
+- 工作区提供逐页大图预览、缩略图胶片条、上一页 / 下一页与方向键翻页；可选清晰度 1600 / 2560 / 3840（长边像素），只影响背景图和图片分辨率，不改变排版。
+- 边界：原生文本依赖打开电脑上安装的字体，`@font-face` 网页字体会回退到 HTML 字体栈里的下一个本机字体；文字阴影、旋转 / 竖排文本等尚未映射为原生效果，列表标记与伪元素文字留在背景中；背景装饰不能单独编辑；动画、视频与交互不保留；引用在线资源的 HTML 需要联网加载；超过 200 页的 HTML 会提示拆分。
+- 支持选择本地文件；自包含（未引用相对路径资源）的 HTML 可以直接拖入。引用了同目录 CSS、图片或字体的 HTML 会在拖入时提示改用「选择 HTML」，避免样式丢失。
+- 全部处理在本机完成，临时文件写入系统临时目录并自动清理旧会话。
+
 ## 图片格式转换
 
 - JPG、PNG、WebP、GIF、BMP、AVIF 批量转为 JPG、PNG 或 WebP，保持原尺寸与画面内容。
@@ -145,13 +157,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 
 - 无边框窗口与自绘顶栏：拖动、最小化、最大化、关闭
 - 工具分组侧栏：全部工具、文书、图像、音频、开发，带数量
-- 常驻搜索：Ctrl K 聚焦，跨十三个工具匹配名称、说明与标签，回车打开第一个结果
+- 常驻搜索：Ctrl K 聚焦，跨十四个工具匹配名称、说明与标签，回车打开第一个结果
 - 浅色默认，深色切换，选择在本地保存
 - 两列工具卡片，含悬停、键盘焦点与「打开」动作
 - 电子印章工具：四种模式、实时预览、PNG/SVG 导出与原生保存对话框
 - 图片压缩工具：批量、目标体积、对比预览与批量导出
 - 证件照工具：规格切换、本地换底色、构图辅助线、300 DPI/原图分辨率导出与 6 寸排版导出
 - PDF 转 HTML 工具：逐页预览、可编辑文字层、可替换图片、单文件导出与保存副本
+- HTML 转 PPT 工具：真实浏览器渲染、逐页预览与缩略图、可编辑文本框与独立图片、装饰背景底图、自动分页、三档清晰度与 PPTX 导出
 - 空搜索、空分组、未知工具的状态；Escape 返回
 
 ## 目录
@@ -161,6 +174,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/pages/CompressTool.tsx`：图片压缩工作区
 - `src/pages/IdPhotoTool.tsx`：证件照工作区、预览、换底色、排版与导出
 - `src/pages/PdfTool.tsx`：PDF 转 HTML 工作区、预览、设置与导出
+- `src/pages/HtmlToPptTool.tsx`：HTML 转 PPT 工作区、逐页预览、转换设置与导出
 - `src/pages/AudioTool.tsx`：音频转换工作区、批量列表、进度与输出设置
 - `src/pages/KeyTool.tsx`：随机密钥与批量标识符生成
 - `src/pages/PasswordTool.tsx`：随机密码生成、字符集与长度设置
@@ -169,12 +183,13 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/compress/`：图片压缩与批量导出
 - `src/idphoto/`：证件照规格、背景抠图、6 寸排版与 DPI 元数据
 - `src-tauri/src/pdf.rs`：PDFium 对象抽取、字体/图片/SVG 重组与单文件 HTML 输出
+- `src-tauri/src/html2ppt/`：无头浏览器与 DOM 结构提取（`cdp.rs` 与 `assets/*.js`、`assets/hide.css`）、会话与转换流程（`mod.rs`）、原生文本框 / 图片的 PPTX 打包（`pptx.rs` 与主题母版资源）
 - `src/pdf/`：前端保存单文件 HTML
 - `src-tauri/resources/`：`pdfium.dll` 与其 BSD 许可
 - `src/components/`：自绘顶栏、侧栏、工具卡片
 - `src/tools.ts`：工具与分组的产品内容
 - `src/styles/global.css`：布局、主题变量与视觉细节
-- `src/styles/seal.css` / `compress.css` / `pdf.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css`：各工具的工作区布局
+- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css`：各工具的工作区布局
 - `src/styles/fonts.css`：内置字体声明
 - `src-tauri/`：Tauri 外壳、窗口配置、dialog 插件与图标
 - `public/app.png`：应用图标；`src-tauri/icons` 由它生成并携带来源信息

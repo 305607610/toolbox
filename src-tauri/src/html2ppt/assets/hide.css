@@ -1,0 +1,34 @@
+/* Used only for the background capture: hide text glyphs without touching
+   `color`, so borders and fills that use currentColor stay intact. */
+html.__h2p_bg__ * {
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  text-decoration-color: transparent !important;
+  -webkit-text-stroke-color: transparent !important;
+  caret-color: transparent !important;
+}
+
+/* Pseudo-element text (list markers, icons) is not extracted as text; keep it
+   visible in the background layer. */
+html.__h2p_bg__ *::before,
+html.__h2p_bg__ *::after,
+html.__h2p_bg__ *::marker {
+  -webkit-text-fill-color: currentColor !important;
+  text-decoration-color: currentColor !important;
+}
+
+/* Form controls carry their value outside of text nodes; leave them alone. */
+html.__h2p_bg__ input,
+html.__h2p_bg__ textarea,
+html.__h2p_bg__ select {
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: inherit !important;
+}
+
+/* Replaced elements become native, editable picture shapes. */
+html.__h2p_bg__ img,
+html.__h2p_bg__ svg,
+html.__h2p_bg__ canvas,
+html.__h2p_bg__ picture {
+  visibility: hidden !important;
+}

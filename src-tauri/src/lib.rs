@@ -1,5 +1,6 @@
 mod audio;
 mod font;
+mod html2ppt;
 mod pdf;
 mod pdftools;
 
@@ -185,7 +186,10 @@ pub fn run() {
             pdftools::pdf_images_to_pdf,
             pdftools::pdf_watermark,
             pdftools::pdf_stamp,
-            pdftools::pdf_decrypt
+            pdftools::pdf_decrypt,
+            html2ppt::html2ppt_preview,
+            html2ppt::html2ppt_export,
+            html2ppt::html2ppt_import_html
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

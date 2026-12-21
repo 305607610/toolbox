@@ -9,6 +9,7 @@ import CompressTool from "./pages/CompressTool";
 import ConvertTool from "./pages/ConvertTool";
 import EncodingTool from "./pages/EncodingTool";
 import Home from "./pages/Home";
+import HtmlToPptTool from "./pages/HtmlToPptTool";
 import IdPhotoTool from "./pages/IdPhotoTool";
 import ImageEditTool from "./pages/ImageEditTool";
 import JsonTool from "./pages/JsonTool";
@@ -108,6 +109,7 @@ export default function App() {
               <Route path="tool/compress" element={<CompressTool />} />
               <Route path="tool/idphoto" element={<IdPhotoTool />} />
               <Route path="tool/pdf" element={<PdfTool />} />
+              <Route path="tool/html2ppt" element={<HtmlToPptTool />} />
               <Route path="tool/convert" element={<ConvertTool />} />
               <Route path="tool/imageedit" element={<ImageEditTool />} />
               <Route path="tool/qrcode" element={<QrCodeTool />} />

@@ -1,14 +1,14 @@
-# 工具功能模块
+﻿# 工具功能模块
 
-本文档定义本轮新增的七个工具。每个工具先列功能模块与交互，再列输入输出和实现边界；实现完成后在对应模块前标记 `[x]`。
+本文档定义本轮新增的八个工具。每个工具先列功能模块与交互，再列输入输出和实现边界；实现完成后在对应模块前标记 `[x]`。
 
-**状态：七个工具已全部实现并接入工作台。**
+**状态：八个工具已全部实现并接入工作台。**
 
 ## 分组调整
 
 | 分组 | 工具 |
 | --- | --- |
-| 文书 | 电子印章、PDF 转 HTML、PDF 工具箱 |
+| 文书 | 电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱 |
 | 图像 | 图片压缩、证件照、图片格式转换、图片处理、二维码 |
 | 音频 | 音频转换 |
 | 开发 | JSON 格式化、Base64 / URL 编解码 |
@@ -194,3 +194,40 @@
 - `src-tauri/src/audio/ffmpeg.rs`：ffmpeg/ffprobe 定位、进度解析、取消与错误回传。
 - 所有解密都在 Rust 中流式读写，不把整首音频经 IPC 传给前端；进度通过 `audio-progress` 事件回传。
 - ffmpeg 优先从 `resources/ffmpeg/ffmpeg.exe` 查找，其次 PATH；没有 ffmpeg 时仍可输出「保留原格式」的解密结果。
+
+---
+
+
+
+## 8. HTML 转 PPT
+
+把本地 HTML 转成可编辑的 PowerPoint（`.pptx`）：文字是真正的文本框，图片是独立的图片对象，装饰背景保留为底图。
+
+### 功能模块
+
+- [x] 选择文件：原生文件对话框选择单个 `.html` / `.htm`；自包含（不引用相对路径资源）的 HTML 可以直接拖入，引用了同目录样式、图片或字体的 HTML 会提示改用「选择 HTML」。
+- [x] 自动分页：识别相邻的 `.slide`、`.page`、`.ppt-slide`、`.pptx-slide`、`[data-slide]`、`.slides > section`、`section.slide` 容器，以及自定义类名上声明的 `break-after: page`，各占一页；没有容器时按 HTML 的 `@page` 尺寸（缺省 16:9、1280 px 宽）把普通长网页自动分页。
+- [x] 可编辑文字：按浏览器实测的行框逐行生成原生文本框；写入字体（拉丁 / 东亚字体分别设置）、字号、粗细、斜体、颜色与透明度、下划线 / 删除线、字距、上下标；同一行内不同样式的 `span` 保留为多个文字段。按 PowerPoint 字体度量对行框位置做垂直补偿（约 0.125 em）。
+- [x] 可编辑图片：`<img>`（含 `<picture>` 内的图片）、内嵌 `<svg>`（非嵌套）、`<canvas>` 作为独立图片对象，按实际渲染区域从页面截图中裁切；可移动、缩放、替换或删除。被幻灯片边缘裁切的图片按交集裁切。
+- [x] 装饰背景：卡片底色、圆角、边框、阴影、渐变、CSS 背景图、伪元素图标等保留为每页一整张背景图片（`背景装饰（底图）`），不可单独编辑。
+- [x] 渲染等待：等待文档、字体与图片就绪（有超时上限），冻结过渡与动画；加载完成后让 `html/body` 的溢出可见，保证屏幕外的幻灯片仍能截图。
+- [x] 预览：逐页预览（960 px 长边 JPEG）、缩略图胶片条、上一页 / 下一页与方向键翻页；重新渲染时显示进度并禁止导出。
+- [x] 清晰度：长边 1600 / 2560（默认）/ 3840 像素三档，只影响背景图与图片的像素，不改变排版、文字或对象位置。
+- [x] 导出：保存对话框选择 `.pptx` 路径；幻灯片尺寸等于 HTML 页面像素尺寸（1 CSS px = 9525 EMU）；写入标题（HTML `<title>`，缺失时用文件名）与作者「叮当」；带进度、导出后提示与失败提示。
+- [x] 失败提示：未安装 Edge / Chrome、页面加载超时、页面尺寸超出 PPT 上下限（1–56 英寸）、超过 200 页、预览失效、源文件在预览后发生变化、目标文件被占用等情况给出中文提示。
+
+### 输入输出
+
+- 输入：一个本地 HTML 文件。
+- 输出：一个 `.pptx`。每页包含 1 张全幅背景图片、若干原生文本框和若干图片对象；文本框数量等于浏览器排出的视觉行数。
+- 已知边界：原生文本依赖本机字体，`@font-face` 网页字体会回退到 CSS 字体栈里的下一个本机字体；文字阴影、旋转 / 竖排文本、多栏文字等尚未映射为原生效果；列表标记、伪元素文字与表单控件留在背景中；背景装饰不可单独编辑；动画、视频、交互不保留；HTML 引用在线资源时需联网；超过 200 页拒绝。
+
+### 实现要点
+
+- `src/html2ppt/assets/probe.js`：在页面内识别幻灯片容器（常见类名 + `break-after: page`）并解析 `@page` 尺寸（关键字、方向、长度单位）。
+- `src/html2ppt/assets/extract.js`：遍历实时 DOM。文本用 `Range.getClientRects()` 逐字确定换行位置，按基线聚类成行，沿内联边界合并或拆分文字段；读取 `font-size`、`font-weight`、`font-style`、`color`、`-webkit-text-fill-color`、透明度、`letter-spacing`、`text-decoration`、`vertical-align`、`text-transform`，并把 `@font-face` 字体替换为字体栈中的本机后备字体。图片记录逐页裁切后的矩形。
+- `src/html2ppt/assets/hide.css`：背景截屏前用 `-webkit-text-fill-color: transparent` 隐藏文字（不改 `color`，保持 `currentColor` 的边框与填充），用 `visibility: hidden` 隐藏 `img / svg / canvas`，伪元素文字与表单控件保持可见。
+- `src-tauri/src/html2ppt/cdp.rs`：定位 Edge / Chrome，以独立临时用户目录无头启动；最小 WebSocket 客户端经 DevTools 协议驱动 `Page.navigate`、`Emulation.setDeviceMetricsOverride`、`Runtime.evaluate` 与 `Page.captureScreenshot`（`captureBeyondViewport`、按比例缩放）。
+- `src-tauri/src/html2ppt/mod.rs`：`analyze_session` 在同一浏览器会话内完成探测、结构提取与截图；预览生成 JPEG 缩略图并写入会话 `meta.json`；导出先截取含原图的页面（裁图片用），再隐藏前景截背景，最后按 DOM 顺序合并图片与文字，调用 PPTX 打包器。导出前核对源文件长度 / 修改时间与预览尺寸，避免导出的页面与预览不一致。旧会话自动清理。
+- `src-tauri/src/html2ppt/pptx.rs`：OOXML 打包（`zip`），`slideN.xml` 中背景与图片为 `<p:pic>`，文字为 `<p:sp txBox="1">`（`a:bodyPr wrap="none"`、四边内边距 0、`noAutofit`，使用 `a:rPr` 写字体 / 字号 / 颜色 / 字距 / 上下标）。主题与母版资源在 `assets/theme1.xml`、`assets/slideMaster1.xml`。
+- `src/pages/HtmlToPptTool.tsx` 与 `src/styles/html2ppt.css`：简洁工作台（预览 + 导出 + 清晰度 + 文件），加载 / 错误状态。

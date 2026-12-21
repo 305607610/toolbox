@@ -30,6 +30,10 @@ base64 = "0.22"
 lopdf = "0.47.0"
 aes = "0.9"
 md-5 = "0.11"
+tungstenite = "0.30"
+url = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+time = { version = "0.3", features = ["formatting"] }
 
 [profile.release]
 codegen-units = 1

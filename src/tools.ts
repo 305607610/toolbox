@@ -10,6 +10,7 @@ import {
   KeyRound,
   KeySquare,
   Music2,
+  Presentation,
   QrCode,
   SlidersHorizontal,
   Stamp,
@@ -20,6 +21,7 @@ export type ToolId =
   | "compress"
   | "idphoto"
   | "pdf"
+  | "html2ppt"
   | "convert"
   | "imageedit"
   | "qrcode"
@@ -72,6 +74,16 @@ export const tools: Tool[] = [
       "把 PDF 转成单个可离线打开的 HTML，原页原样呈现，文字可编辑、图片可替换",
     tags: ["PDF", "HTML", "可编辑", "离线"],
     icon: FileCode2,
+    planned: [],
+  },
+  {
+    id: "html2ppt",
+    name: "HTML 转 PPT",
+    groupId: "documents",
+    description:
+      "用浏览器内核把 HTML 幻灯片高保真转成 PPTX，字体、颜色与版式原样保留，一页不少",
+    tags: ["HTML", "PPTX", "幻灯片", "高保真"],
+    icon: Presentation,
     planned: [],
   },
   {
