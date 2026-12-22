@@ -1,0 +1,369 @@
+/* WireGuard to Clash / Mihomo converter workspace. */
+
+.tool-page.wg-page {
+  max-width: 1240px;
+}
+
+.wg-topbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 30px;
+  gap: 8px 16px;
+}
+
+.wg-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wg-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wg-right {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-height: calc(100vh - 84px);
+}
+
+.wg-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wg-textarea.ant-input {
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  tab-size: 2;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.wg-textarea.ant-input:hover {
+  border-color: var(--border-strong);
+}
+
+.wg-textarea.ant-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.wg-nodes-empty {
+  padding: 20px 16px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.wg-node-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  transition: opacity 150ms var(--ease);
+}
+
+.wg-node-row + .wg-node-row {
+  border-top: 1px solid var(--border);
+}
+
+.wg-node-row.is-disabled {
+  opacity: 0.56;
+}
+
+.wg-node-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wg-node-name.ant-input {
+  flex: 1;
+  min-width: 110px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wg-node-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.wg-tag.ant-tag {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: 5px;
+}
+
+.wg-node-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-left: 36px;
+}
+
+.wg-node-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-mono {
+  font-family: "Cascadia Code", "Consolas", "Microsoft YaHei UI", monospace;
+}
+
+.wg-node-source {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wg-node-params {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wg-mini-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+.wg-mini-input.ant-input-number {
+  width: 72px;
+}
+
+.wg-mini-input .ant-input-number-input {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-mini-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.wg-settings-card .studio-section {
+  padding: 14px 16px;
+}
+
+.wg-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.wg-switch-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wg-switch-label {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wg-timeout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wg-timeout-input.ant-input-number {
+  width: 124px;
+}
+
+/* Preview & Diagnostics */
+
+.wg-preview-pane {
+  flex: 1;
+  min-height: 260px;
+}
+
+.wg-preview-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wg-preview-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 260px;
+  max-height: calc(100vh - 290px);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.wg-preview-body .code-output {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.wg-preview-body .code-empty {
+  flex: 1;
+}
+
+.wg-diag-card {
+  flex: none;
+  max-height: 196px;
+  overflow: auto;
+}
+
+.wg-diag-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.wg-diag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wg-diag-item + .wg-diag-item {
+  border-top: 1px solid var(--border);
+}
+
+.wg-diag-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wg-diag-main svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.wg-diag-item.is-ok .wg-diag-main {
+  color: var(--studio-ok);
+}
+
+.wg-diag-item.is-info .wg-diag-main {
+  color: var(--accent-strong);
+}
+
+.wg-diag-item.is-warn .wg-diag-main {
+  color: #b45309;
+}
+
+:root[data-theme="dark"] .wg-diag-item.is-warn .wg-diag-main {
+  color: #fbbf24;
+}
+
+.wg-diag-item.is-error .wg-diag-main {
+  color: var(--studio-warn);
+}
+
+.wg-diag-text {
+  color: var(--text);
+}
+
+.wg-diag-item.is-ok .wg-diag-text {
+  color: var(--studio-ok);
+  font-weight: 500;
+}
+
+.wg-diag-item.is-error .wg-diag-text {
+  color: var(--studio-warn);
+}
+
+/* YAML / JS syntax tokens beyond code.css */
+
+.wg-token-comment {
+  color: var(--text-2);
+  font-style: italic;
+}
+
+.wg-token-section {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+@media (max-width: 1120px) {
+  .wg-workspace {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 980px) {
+  .wg-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wg-right {
+    position: static;
+    max-height: none;
+  }
+
+  .wg-preview-body {
+    height: 360px;
+    max-height: none;
+  }
+
+  .wg-diag-card {
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .wg-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wg-node-bottom {
+    padding-left: 0;
+  }
+}

@@ -190,11 +190,11 @@
   gap: 4px;
 }
 
-.studio-card-actions .ant-btn {
+.studio-card-actions .ant-btn:not(.ant-btn-primary) {
   color: var(--text-2);
 }
 
-.studio-card-actions .ant-btn:hover {
+.studio-card-actions .ant-btn:not(.ant-btn-primary):hover {
   color: var(--text);
 }
 

@@ -28,6 +28,7 @@ import TextEncodingTool from "./pages/TextEncodingTool";
 import ToolPage from "./pages/ToolPage";
 import WinSwitchesTool from "./pages/WinSwitchesTool";
 import WindowsUpdateTool from "./pages/WindowsUpdateTool";
+import WireGuardTool from "./pages/WireGuardTool";
 import { useThemePreference } from "./hooks/useThemePreference";
 
 const fontFamily =
@@ -135,6 +136,7 @@ export default function App() {
               <Route path="tool/filelock" element={<FileLockTool />} />
               <Route path="tool/pdftools" element={<PdfToolsTool />} />
               <Route path="tool/textencoding" element={<TextEncodingTool />} />
+              <Route path="tool/wireguard" element={<WireGuardTool />} />
               <Route path="tool/:toolId" element={<ToolPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

@@ -10,7 +10,9 @@ export type SaveFormat =
   | "txt"
   | "json"
   | "html"
-  | "ico";
+  | "ico"
+  | "yaml"
+  | "js";
 
 const MIME: Record<SaveFormat, string> = {
   png: "image/png",
@@ -22,6 +24,8 @@ const MIME: Record<SaveFormat, string> = {
   json: "application/json;charset=utf-8",
   html: "text/html;charset=utf-8",
   ico: "image/x-icon",
+  yaml: "text/yaml;charset=utf-8",
+  js: "application/javascript;charset=utf-8",
 };
 
 export type SaveResult =

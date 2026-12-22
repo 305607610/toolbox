@@ -11,7 +11,7 @@
 | 文书 | 电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换 |
 | 图像 | 图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码 |
 | 音频 | 音频转换 |
-| 开发 | 密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比 |
+| 开发 | 密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、WireGuard 转 Clash |
 | 系统 | 禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁 |
 
 ---
@@ -432,3 +432,31 @@
 
 - `src-tauri/src/textencoding.rs`：基于 `encoding_rs` 实现探测评分、预览截断、换行符规范化与无 HTML 实体转义的 `?` 替换编码。
 - `src/pages/TextEncodingTool.tsx` 与 `src/styles/textencoding.css`：批量列表、编码预览弹窗与右侧转码面板。
+
+---
+
+## 18. WireGuard 转 Clash
+
+把一个或多个 WireGuard `.conf` 配置或 `https://` / `http://` / `socks5://` 代理链接（如 URnetwork）转换为兼容 Clash / Mihomo 的 YAML 配置或 Clash Verge Rev 扩展脚本，全部在本地完成。
+
+### 功能模块
+
+- [x] 导入配置：支持直接粘贴单段或多段 `[Interface]` / `[Peer]` 文本、`https://` / `http://` / `socks5://` 代理链接（可混排），支持拖入或批量选择 `.conf` / `.txt` / `.ini` 文件，并提供示例加载。
+- [x] 解析兼容：校验 32 字节 Base64 `PrivateKey` / `PublicKey` / `PresharedKey`、IPv4 / 完整 IPv6 / 域名 `Endpoint`、字节或 Base64 格式的 `Reserved`、`AllowedIPs`（非全流量自动保留）、单节点 `MTU` 与 `PersistentKeepalive`；自动解析代理链接的协议、域名/IP、端口、用户名/密码（兼容密码特殊字符）、`tls`、`skip-cert-verify`、`sni` 与 `#备注名`；从注释、文件名或域名自动识别常见城市/国家并映射为中文节点名称（如日本、东京、巴黎、纽约等）；安全忽略标准 Mihomo 不支持的 AmneziaWG 混淆字段。
+- [x] 节点管理：开关启用/禁用、重命名与自动去重、上移/下移排序、WireGuard 单节点 MTU / Keepalive 覆盖、HTTP/SOCKS5 单节点 TLS / 跳过证书 / UDP 开关与移除。
+- [x] 三种导出模式：「完整配置」（含策略组、分流规则与 DNS）、「仅代理节点」（仅 `proxies:` 片段）与「Verge 脚本」（Clash Verge Rev `function main(config)` JS 扩展脚本）。
+- [x] 策略与 DNS 参数：支持 `select` / `url-test` / `fallback` 策略组、内置精简 / Loyalsoldier / 全局代理分流规则、IPv6 与 `ipv6-timeout`、DNS64/NAT64 预设（自动按节点地区 / 关闭 / nat64.net / ZTVI / 自定义）、`remote-dns-resolve`、BBR 拥塞控制（`ip-stack.congestion-controller`，可按需关闭）、`respect-rules` 与 `proxy-server-nameserver` / `direct-nameserver` 分层配置。纯 IPv6 WireGuard 节点会改用匹配地区的 DNS64 解析（即使原始配置写了普通 DNS），双栈节点保留原 DNS；自动模式欧洲节点用 nat64.net 欧洲服务器，美区/亚太节点用 ZTVI 与 nat64.net 美区服务器；DNS64 不再混入全局 `nameserver`，全局解析固定使用国内 DoH。
+- [x] 分流与性能：完整配置启用 HTTP / TLS / QUIC 域名嗅探、`cache-algorithm: arc` 与 `store-fake-ip`；Loyalsoldier 模式使用 applications / private / reject / direct / proxy / gfw / tld-not-cn / lancidr / cncidr / telegramcidr 规则集；代理域名规则放在国内 IP 规则之前，国内 IP 集合和 `GEOIP,CN` 不再使用 `no-resolve`，确保 Fake-IP 下未收录的国内域名仍可按解析结果直连；内置精简模式也直接放行 `.cn` 域名。
+- [x] 实时校验与诊断：检查密钥、Endpoint、IPv6 隧道 DNS64（是否缺少预设、是否关闭远端解析、是否存在无效自定义地址）、IPv6 高 MTU、重名去重、IPv6 开关与纯 IPv6 节点冲突及 `respect-rules` 空前置 DNS 风险，并提供一键启用 DNS64 或重置 MTU 为 1280 的快捷修复。
+- [x] 输出预览与导出：YAML / JavaScript 语法高亮、自动换行开关、一键复制、导出 `.yaml` / `.js`（`Ctrl+S` 快捷键）。
+
+### 输入输出
+
+- 输入：WireGuard `.conf` 文本或文件。
+- 输出：Clash / Mihomo 完整 YAML 配置、`proxies:` 片段或 Clash Verge Rev JS 扩展脚本。
+- 边界：全部在前端本地解析与生成，不联网也不上传任何密钥；AmneziaWG 混淆字段仅提示忽略不透传；内置精简规则依赖本地 GeoIP 数据。
+
+### 实现要点
+
+- `src/wireguard/converter.ts`：纯前端 INI 解析器、IPv4/IPv6/Endpoint/密钥校验器、YAML 与 JS 脚本生成器、诊断分析与语法高亮。
+- `src/pages/WireGuardTool.tsx` 与 `src/styles/wireguard.css`：左侧配置导入、节点管理、参数设置与右侧吸顶预览、诊断工作台。

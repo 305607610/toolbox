@@ -1,6 +1,6 @@
 # 叮当
 
-叮当是一个 Windows 桌面工具合集。当前版本已实现二十二个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁。
+叮当是一个 Windows 桌面工具合集。当前版本已实现二十三个工具：电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、WireGuard 转 Clash、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁。
 
 ## 技术栈
 
@@ -232,11 +232,18 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - 批量导入或拖入 TXT、CSV、SRT、JSON、日志等文本文件，自动检测 UTF-8（含 BOM）、UTF-16 LE/BE、GBK、GB18030、Big5、Shift-JIS、EUC-KR 与 Windows-1252，并识别换行符格式与疑似二进制文件。
 - 支持手动指定源编码试读预览（防乱码确认），批量转换为目标编码并可统一换行符（保持原样 / CRLF / LF）；遇到目标编码无法表示的字符时替换为 `?` 并统计提示。
 
+## WireGuard 转 Clash
+
+- 粘贴或拖入一个或多个 WireGuard `.conf` 文件，支持同段或跨块多 `[Interface]` / `[Peer]` 解析、32 字节 Base64 密钥校验、IPv4/IPv6/域名 Endpoint 校验、`Reserved` 字节与 Base64 识别，并自动忽略 Mihomo 标准配置不支持的 AmneziaWG 混淆字段。
+- 支持直接粘贴 `https://`、`http://`、`socks5://` / `socks5h://` 代理链接（含 URnetwork `https://用户名:密码@域名:端口` 格式），自动解析地址、端口、凭据、TLS 与 `#备注名` 并统一并入同一节点列表；域名入口自动配套 `proxy-server-nameserver` 防止 DNS 循环与 TLS 握手失败。
+- 节点列表支持启用开关、重命名、调整顺序、单独设置 MTU 与 PersistentKeepalive（或 HTTP/SOCKS5 的 TLS / 跳过证书 / UDP），并在重名时自动去重。
+- 支持导出完整 Clash / Mihomo YAML 配置（含 `select` / `url-test` / `fallback` 策略组、内置精简 / Loyalsoldier / 全局分流规则、IPv6 与 DNS64/NAT64 预设、`respect-rules` 与 `proxy-server-nameserver` 联动校验）、仅代理节点片段与 Clash Verge Rev 全局扩展 JS 脚本，全部在本地完成。纯 IPv6 WireGuard 节点的 DNS64 按节点地区自动匹配欧洲或美区服务器（也可手动指定）并直接写入节点 `dns`；全局 `nameserver` 保持国内 DoH，`direct-nameserver` 与 `proxy-server-nameserver` 分别解析直连目标和节点入口。完整配置同时启用域名嗅探、BBR 拥塞控制与 Loyalsoldier 的 applications / tld-not-cn / telegramcidr 规则集；国内 IP 规则按需解析，代理域名规则优先匹配，减少漏判与不必要的 DNS 查询。
+
 ## 已实现
 
 - 无边框窗口与自绘顶栏：拖动、最小化、最大化、关闭
 - 工具分组侧栏：全部工具、文书、图像、音频、开发、系统，带数量
-- 常驻搜索：Ctrl K 聚焦，跨二十二个工具匹配名称、说明与标签，回车打开第一个结果
+- 常驻搜索：Ctrl K 聚焦，跨二十三个工具匹配名称、说明与标签，回车打开第一个结果
 - 浅色默认，深色切换，选择在本地保存
 - 两列工具卡片，含悬停、键盘焦点与「打开」动作
 - 电子印章工具：四种模式、实时预览、PNG/SVG 导出与原生保存对话框
@@ -252,6 +259,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - Windows 常用开关工具：9 项常用注册表开关读取/切换与资源管理器重启
 - ICO 图标生成工具：多尺寸打包预览、圆角/内边距/背景调节与 `.ico` 导出
 - 文本编码转换工具：多编码自动识别、试读预览、换行符转换与批量转码导出
+- WireGuard 转 Clash 工具：批量导入 `.conf`、节点管理与校验诊断、YAML / Verge 扩展脚本导出
 - 应用内更新：启动静默检查、侧栏「检查更新」、更新说明、下载进度、签名校验、被动安装与自动重启；GitHub Release 签名清单与 tag 触发的发布工作流
 - 空搜索、空分组、未知工具的状态；Escape 返回
 
@@ -269,6 +277,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/pages/DiffTool.tsx` 与 `src/diff/diff.ts`：文本对比工作台、Myers 行级与行内差异算法
 - `src/pages/IcoTool.tsx` 与 `src/ico/ico.ts`：ICO 图标渲染、多尺寸预览与 `.ico` 打包
 - `src/pages/TextEncodingTool.tsx`：文本编码识别预览与批量转码工作台
+- `src/pages/WireGuardTool.tsx` 与 `src/wireguard/converter.ts`：WireGuard 配置解析、诊断与 Clash / Mihomo 输出生成
 - `src/pages/PortsTool.tsx`：端口列表、搜索 / 筛选与结束进程确认
 - `src/pages/FileLockTool.tsx`：文件与文件夹占用检查及进程结束工作台
 - `src/components/UpdateControl.tsx`：检查更新入口、静默检查、更新弹窗、下载进度与安装重启
@@ -293,7 +302,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 - `src/components/`：自绘顶栏、侧栏、工具卡片
 - `src/tools.ts`：工具与分组的产品内容
 - `src/styles/global.css`：布局、主题变量与视觉细节
-- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css` / `winupdate.css` / `winswitches.css` / `color.css` / `ports.css` / `filelock.css` / `ico.css` / `diff.css` / `textencoding.css`：各工具的工作区布局
+- `src/styles/seal.css` / `compress.css` / `pdf.css` / `html2ppt.css` / `idphoto.css` / `audio.css` / `password.css` / `keygen.css` / `winupdate.css` / `winswitches.css` / `color.css` / `ports.css` / `filelock.css` / `ico.css` / `diff.css` / `textencoding.css` / `wireguard.css`：各工具的工作区布局
 - `src/styles/fonts.css`：内置字体声明
 - `src-tauri/`：Tauri 外壳、窗口配置、dialog / updater / process 插件与图标
 - `public/app.png`：应用图标；`src-tauri/icons` 由它生成并携带来源信息

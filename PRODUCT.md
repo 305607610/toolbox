@@ -16,7 +16,7 @@ Tauri 2 + React + TypeScript + Ant Design 6（使用最新版）+ Lucide 图标�
 
 ## Product Purpose
 
-把常用的小工具收进一个 Windows 桌面应用，打开即可在一个清晰的工作台里找到并启动任意工具。当前工具合集：电子印章制作、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片高保真压缩、证件照制作、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码生成、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁；工具规模预期 20+ 个并持续增加。成功标准：从打开应用到进入目标工具不超过一步；新增工具时首页不需要重做。
+把常用的小工具收进一个 Windows 桌面应用，打开即可在一个清晰的工作台里找到并启动任意工具。当前工具合集：电子印章制作、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片高保真压缩、证件照制作、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码生成、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、WireGuard 转 Clash、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁；工具规模预期 20+ 个并持续增加。成功标准：从打开应用到进入目标工具不超过一步；新增工具时首页不需要重做。
 
 ## Positioning
 
@@ -26,7 +26,7 @@ Tauri 2 + React + TypeScript + Ant Design 6（使用最新版）+ Lucide 图标�
 
 - Windows 10/11 桌面应用，无边框窗口，自绘顶栏（拖动、最小化、最大化、关闭由界面实现）。
 - 界面语言为简体中文。
-- 工作台外壳与首页已交付；电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁均已实现。
+- 工作台外壳与首页已交付；电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换、图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码、音频转换、密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、WireGuard 转 Clash、禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁均已实现。
 - 工具规模预期 20+ 个并持续增加；首页需要支持分组与自然扩展。
 - 首页定位是纯启动台：不做仪表盘、不做使用统计。
 
@@ -56,8 +56,9 @@ Tauri 2 + React + TypeScript + Ant Design 6（使用最新版）+ Lucide 图标�
 - 工具合集二十：ICO 图标生成（V1 已完成）。拖入或选择 PNG、SVG、JPG、WebP、GIF、BMP、AVIF 图片，支持 16 / 24 / 32 / 48 / 64 / 128 / 256 七档像素尺寸自由勾选与预设，可调居中完整 / 铺满裁切、内边距、圆角及透明 / 纯色背景；在棋盘格中逐尺寸实时预览，多步降采样后在本地打包写入标准 `ICONDIR` + 32 位 PNG 帧的 `.ico` 文件。
 - 工具合集二十一：文本对比（V1 已完成）。双栏与合并差异对比，基于 Myers 行级算法与词元级行内高亮；支持打开本地文本文件、收起 / 展开输入区、交换左右、仅看差异上下文折叠、忽略空白、忽略大小写与自动换行。
 - 工具合集二十二：文本编码转换（V1 已完成）。批量读取 TXT、CSV、SRT、日志等文本文件，使用 `encoding_rs` 自动识别 UTF-8（含 BOM）、UTF-16 LE/BE、GBK、GB18030、Big5、Shift-JIS、EUC-KR 与 Windows-1252，并识别换行符与疑似二进制文件；支持试读预览（含手动切换源编码防乱码确认）与批量转码（可统一整理为保持原样 / CRLF / LF），无法映射的字符替换为 `?` 并告警计数。
+- 工具合集二十三：WireGuard 转 Clash（V1 已完成）。粘贴或批量拖入 WireGuard `.conf` 文件以及 `https://`、`http://`、`socks5://` 代理链接（含 URnetwork `https://用户名:密码@域名:端口`），本地解析 `[Interface]` / `[Peer]`（支持多块配置、`Reserved` 字节与 Base64、IPv4/IPv6/域名 Endpoint，安全忽略 AmneziaWG 混淆字段）及代理 URL 凭据与 TLS 参数；支持节点启用开关、排序、重命名、单节点 MTU/Keepalive/TLS 调整与自动去重；可导出完整 Clash / Mihomo YAML 配置（支持 `select`/`url-test`/`fallback` 策略组、内置精简/Loyalsoldier/全局分流规则、IPv6 与 DNS64/NAT64 预设（自动按节点地区 / 关闭 / nat64.net / ZTVI / 自定义）、BBR 拥塞控制、`respect-rules` 与 `proxy-server-nameserver` / `direct-nameserver` 分层校验）、仅代理节点 YAML 片段与 Clash Verge Rev 全局扩展 JS 脚本，并提供实时配置诊断与一键修正。纯 IPv6 隧道的 DNS64 按节点地区写入节点级 `dns`，全局 `nameserver` 保持国内 DoH；BBR、DNS 分层解析、域名嗅探、代理域名优先、Loyalsoldier 完整规则集与国内 IP 规则按需解析共同提升速度和稳定性，并减少漏判与绕路。
 - 应用内更新（V1 已完成）。侧栏底部显示当前版本与「检查更新」；启动约 3 秒后静默检查一次，发现新版本时入口显示「有更新」。点击后弹窗显示版本与更新说明，用户确认「下载并安装」后显示下载进度；完成后应用退出，由 NSIS 被动安装并自动重启。失败（检查、下载、安装、签名校验）在弹窗内提示并可重试，不打断正在处理的工具操作。使用 Tauri 官方 updater / process 插件，更新源是 GitHub Releases 的 `latest.json` 固定地址，清单含 minisign 签名，客户端启用 `requireSignedVersion` 防降级。仅支持 Windows NSIS 安装版；没有 updater 的旧版本需手动安装首个带更新功能的版本，手动复制到别处的可执行文件不在此机制内。
-- 工具分组：文书（电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换）、图像（图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码）、音频（音频转换）、开发（密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比）、系统（禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁）。
+- 工具分组：文书（电子印章、PDF 转 HTML、HTML 转 PPT、PDF 工具箱、文本编码转换）、图像（图片压缩、证件照、图片格式转换、图片处理、ICO 图标生成、二维码）、音频（音频转换）、开发（密钥生成、随机密码、JSON 格式化、Base64 / URL 编解码、颜色转换、文本对比、WireGuard 转 Clash）、系统（禁用 Windows 更新、Windows 常用开关、端口 / 进程查看、文件占用 / 解锁）。
 - 自定义窗口顶栏与窗口控制按钮。
 - 首页常驻搜索框，跨全部工具匹配名称、说明与类型标签；Ctrl K 聚焦。
 - 主题：浅色为默认，提供深色切换；用户选择在本地保存。

@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   Stamp,
   ToggleLeft,
+  Waypoints,
 } from "lucide-react";
 
 export type ToolId =
@@ -46,7 +47,8 @@ export type ToolId =
   | "winswitches"
   | "color"
   | "ports"
-  | "filelock";
+  | "filelock"
+  | "wireguard";
 export type ToolGroupId = "documents" | "images" | "audio" | "dev" | "system";
 
 export interface ToolGroup {
@@ -249,6 +251,15 @@ export const tools: Tool[] = [
     description: "双栏或合并对比两段文本与代码，逐行高亮新增、删除与局部差异",
     tags: ["对比", "Diff", "行内高亮", "文本"],
     icon: GitCompare,
+    planned: [],
+  },
+  {
+    id: "wireguard",
+    name: "WireGuard 转 Clash",
+    groupId: "dev",
+    description: "将 WireGuard 配置与 HTTPS / SOCKS5 代理链接转为 Clash / Mihomo 配置",
+    tags: ["WireGuard", "Clash", "Mihomo", "HTTPS"],
+    icon: Waypoints,
     planned: [],
   },
   {
