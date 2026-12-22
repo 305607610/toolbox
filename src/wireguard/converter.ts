@@ -1696,13 +1696,13 @@ export function generateOutput(
       diagnostics.push({
         id: "domain-no-psns",
         level: "error",
-        text: "存在域名节点地址但 proxy-server-nameserver 为空，可能导致 DNS 循环或 TLS 握手失败。",
+        text: "存在域名节点地址但代理节点 DNS（proxy-server-nameserver）为空，可能导致 DNS 循环或 TLS 握手失败。",
       });
     } else if (settings.respectRules && proxyServerNs.length === 0) {
       diagnostics.push({
         id: "respect-rules-guard",
         level: "warn",
-        text: "proxy-server-nameserver 为空，已自动省略 respect-rules 以避免 Mihomo 校验报错。",
+        text: "代理节点 DNS（proxy-server-nameserver）为空，已自动省略 respect-rules 以避免 Mihomo 校验报错。",
       });
     }
 
@@ -1803,7 +1803,7 @@ export function generateOutput(
     diagnostics.push({
       id: "url-domain-ns",
       level: "info",
-      text: `域名入口已自动配套 proxy-server-nameserver (${proxyServerNs.join(", ")})。`,
+      text: `域名入口已自动配套代理节点 DNS（proxy-server-nameserver）：${proxyServerNs.join(", ")}。`,
     });
   }
 

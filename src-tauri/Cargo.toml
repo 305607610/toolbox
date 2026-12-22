@@ -1,6 +1,6 @@
 [package]
 name = "toolbox"
-version = "0.5.0"
+version = "0.5.1"
 description = "叮当，一个 Windows 桌面工具合集"
 authors = ["toolbox"]
 edition = "2024"

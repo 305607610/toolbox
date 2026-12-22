@@ -79,9 +79,9 @@ const DNS64_OPTIONS: { label: string; value: Dns64Preset }[] = [
 ];
 
 const FIND_PROCESS_OPTIONS: { label: string; value: FindProcessMode }[] = [
-  { label: "strict", value: "strict" },
-  { label: "always", value: "always" },
-  { label: "off", value: "off" },
+  { label: "严格（strict）", value: "strict" },
+  { label: "始终（always）", value: "always" },
+  { label: "关闭（off）", value: "off" },
 ];
 
 export default function WireGuardTool() {
@@ -944,8 +944,8 @@ export default function WireGuardTool() {
 
                 <div className="wg-switch-line">
                   <span className="wg-switch-label">
-                    respect-rules
-                    <HelpTip text="DNS 查询遵守分流规则；需同时填写下方的 proxy-server-nameserver。" />
+                    遵守分流规则
+                    <HelpTip text="DNS 查询遵守分流规则，需同时填写下方的代理节点 DNS（respect-rules）。" />
                   </span>
                   <Switch
                     size="small"
@@ -957,7 +957,10 @@ export default function WireGuardTool() {
                 </div>
 
                 <div className="studio-field">
-                  <span className="studio-label">proxy-server-nameserver</span>
+                  <span className="studio-label">
+                    代理节点 DNS
+                    <HelpTip text="仅用于解析代理节点域名（proxy-server-nameserver）。" />
+                  </span>
                   <Input
                     className="wg-mono"
                     value={settings.proxyServerNameserver}
@@ -969,7 +972,10 @@ export default function WireGuardTool() {
                 </div>
 
                 <div className="studio-field">
-                  <span className="studio-label">direct-nameserver</span>
+                  <span className="studio-label">
+                    直连 DNS
+                    <HelpTip text="仅用于解析直连目标的域名（direct-nameserver）。" />
+                  </span>
                   <Input
                     className="wg-mono"
                     value={settings.directNameserver}
@@ -982,7 +988,10 @@ export default function WireGuardTool() {
 
                 <div className="wg-two-col">
                   <div className="studio-field">
-                    <span className="studio-label">mixed-port</span>
+                    <span className="studio-label">
+                      混合端口
+                      <HelpTip text="本机 HTTP / SOCKS5 混合代理端口（mixed-port）。" />
+                    </span>
                     <InputNumber
                       style={{ width: "100%" }}
                       min={1}
@@ -1009,7 +1018,7 @@ export default function WireGuardTool() {
                     />
                   </div>
                   <div className="studio-field">
-                    <span className="studio-label">find-process-mode</span>
+                    <span className="studio-label">进程匹配模式</span>
                     <Select
                       value={settings.findProcessMode}
                       options={FIND_PROCESS_OPTIONS}

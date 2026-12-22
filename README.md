@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-ffmpeg.ps1
 
 ## 发布版本
 
-1. 同步修改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的 `version`（目前为 `0.5.0`），并在 `release-notes/<版本>.md` 写纯文本更新说明。
+1. 同步修改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的 `version`（目前为 `0.5.1`），并在 `release-notes/<版本>.md` 写纯文本更新说明。
 2. 本地构建并生成发布文件：
 
    ```powershell
